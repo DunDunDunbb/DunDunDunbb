@@ -8,7 +8,7 @@ from facts import OWNER
 import community_rank
 
 SIGNATURE='i_am_DunDunDun'
-INTRO='Somewhere between code and the stars'
+INTRO='Somewhere between code and the stars ✨'
 TYPE=json.loads(Path(__file__).with_name('signature.json').read_text(encoding='utf8'))
 SANS="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO="'SFMono-Regular',Consolas,'Liberation Mono',monospace"
@@ -137,7 +137,7 @@ def visitor(c,data):
     c.add('<g class="intro">')
     c.txt(mid,21 if m else 25,INTRO,17.4 if m else 18.8,tint,300,'middle',.45 if m else 1.02)
     accent='#d1efff' if c.dark else '#006f86'
-    c.svg[-1]=c.svg[-1].replace('stars</text>',f'<tspan class="stars" fill="{accent}" font-weight="500">stars</tspan></text>')
+    c.svg[-1]=c.svg[-1].replace('stars ✨</text>',f'<tspan class="stars" fill="{accent}" font-weight="500">stars</tspan> <tspan font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif" fill="#ffbf26" font-weight="400">✨</tspan></text>')
     c.add('</g>')
     size=13.3 if m else 14
     if count is None:

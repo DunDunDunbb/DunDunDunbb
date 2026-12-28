@@ -89,7 +89,8 @@ def display(data):
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
-        picture=picture.replace('.svg"', '.svg?v=sky1"')
+        version='sparkle1' if key=='visitor' else 'sky1'
+        picture=picture.replace('.svg"', f'.svg?v={version}"')
         image(picture,link,join_previous)
 
     card('title',v.SIGNATURE,v.wordmark)
