@@ -56,29 +56,40 @@ def mobile_pair(day,night):
 # except PowerShell (PowerShell/PowerShell, assets/ps_black_64.svg).
 # Label, slug, palette, horizontal inset in the source icon, Arial advances at 10/11/14px.
 STACK = (
-    ('JavaScript', 'javascript', 'ice', 0.0, (47, 51, 65)),
-    ('Python', 'python', 'blue', 0.131, (31, 34, 44)),
-    ('Go', 'go', 'blue', -0.0, (13, 15, 19)),
-    ('Luau', 'luau', 'blue', 0.0, (22, 24, 31)),
-    ('Bash', 'gnubash', 'ice', 1.5, (23, 25, 32)),
-    ('PowerShell', 'powershell', 'blue', 0.0, (51, 56, 71)),
-    ('Markdown', 'markdown', 'blue', 0.0, (46, 51, 65)),
-    ('Node.js', 'nodedotjs', 'ice', 1.358, (34, 37, 47)),
-    ('HTML5', 'html5', 'purple', 1.5, (33, 36, 46)),
-    ('CSS', 'css', 'purple', 0.0, (21, 23, 29)),
-    ('SQLite', 'sqlite', 'ice', 1.27, (31, 34, 43)),
-    ('PostgreSQL', 'postgresql', 'ice', 0.415, (54, 60, 76)),
-    ('GitHub Actions', 'githubactions', 'purple', 0.0, (67, 73, 93)),
-    ('Git', 'git', 'purple', -0.001, (13, 14, 18)),
-    ('Linux', 'linux', 'blue', 2.114, (24, 26, 33)),
-    ('Docker', 'docker', 'ice', 0.0, (32, 35, 44)),
-    ('Caddy', 'caddy', 'blue', 0.0, (29, 32, 40)),
-    ('Blender', 'blender', 'purple', 0.0, (34, 38, 48)),
+    ('JavaScript', 'javascript', 'amber', 0.0, (47, 51, 65)),
+    ('Python', 'python', 'ocean', 0.131, (31, 34, 44)),
+    ('Go', 'go', 'cyan', -0.0, (13, 15, 19)),
+    ('Luau', 'luau', 'indigo', 0.0, (22, 24, 31)),
+    ('Bash', 'gnubash', 'jade', 1.5, (23, 25, 32)),
+    ('PowerShell', 'powershell', 'azure', 0.0, (51, 56, 71)),
+    ('Markdown', 'markdown', 'slate', 0.0, (46, 51, 65)),
+    ('Node.js', 'nodedotjs', 'green', 1.358, (34, 37, 47)),
+    ('HTML5', 'html5', 'ember', 1.5, (33, 36, 46)),
+    ('CSS', 'css', 'violet', 0.0, (21, 23, 29)),
+    ('SQLite', 'sqlite', 'teal', 1.27, (31, 34, 43)),
+    ('PostgreSQL', 'postgresql', 'ocean', 0.415, (54, 60, 76)),
+    ('GitHub Actions', 'githubactions', 'azure', 0.0, (67, 73, 93)),
+    ('Git', 'git', 'coral', -0.001, (13, 14, 18)),
+    ('Linux', 'linux', 'amber', 2.114, (24, 26, 33)),
+    ('Docker', 'docker', 'azure', 0.0, (32, 35, 44)),
+    ('Caddy', 'caddy', 'cyan', 0.0, (29, 32, 40)),
+    ('Blender', 'blender', 'orange', 0.0, (34, 38, 48)),
 )
+# Muted brand backgrounds and lighter marks for dark and light GitHub surfaces.
 BADGE_PALETTE = {
-    'ice':    (('164563', 'A3E4FF'), ('D9F2FF', '08618D')),
-    'blue':   (('20355B', 'A6CFFF'), ('DFEAFE', '1C518D')),
-    'purple': (('40366A', 'D9CCFF'), ('EBE5FF', '5D40A5')),
+    'amber':  (('594627','FFDC82'), ('544122','FFE09A')),
+    'ocean':  (('264865','A4D8FF'), ('26425E','ADD9FF')),
+    'cyan':   (('194C59','89E1EA'), ('1D4552','97E4EB')),
+    'indigo': (('35446A','B1C8FF'), ('303D60','BDCDFF')),
+    'jade':   (('254A41','92DFBC'), ('21443D','A1E7C8')),
+    'azure':  (('24446E','97CAFF'), ('213E63','A5D2FF')),
+    'slate':  (('384353','CFDAEA'), ('344052','D7E1EF')),
+    'green':  (('314C37','AFE2A2'), ('2A4434','B9E7AF')),
+    'ember':  (('633D32','FFB18D'), ('5C382E','FFB999')),
+    'violet': (('473968','D1B8FF'), ('41355E','D8C3FF')),
+    'teal':   (('234B59','9FD9EB'), ('204452','ADDEEE')),
+    'coral':  (('65393F','FFADA7'), ('5B333A','FFB6B1')),
+    'orange': (('62402B','FFC08B'), ('593A29','FFCA99')),
 }
 
 
@@ -104,11 +115,11 @@ def stack_badges(files):
             outer_w,outer_h=width+5,(22,24,30)[index]
             svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{outer_w}" height="{outer_h}" '
                  f'viewBox="0 0 {outer_w} {outer_h}" role="img"><title>{escape(label)}</title>'
-                 f'<style>@media(prefers-color-scheme:dark){{rect{{fill:#{dark[0]}}}path{{fill:#{dark[1]}}}text{{fill:white}}}}</style>'
+                 f'<style>@media(prefers-color-scheme:dark){{rect{{fill:#{dark[0]}}}path{{fill:#{dark[1]}}}text{{fill:#F5F8FC}}}}</style>'
                  f'<g transform="translate(2 {(outer_h-height)//2})"><rect width="{width}" height="{height}" fill="#{light[0]}"/>'
                  f'<path fill="#{light[1]}" transform="translate({x:g} {y:g}) scale({scale:.7f})" '
                  f'fill-rule="evenodd" d="{icons[slug]}"/>'
-                 f'<text font-family="Arial,Helvetica,sans-serif" font-size="{font}" fill="#263954" '
+                 f'<text font-family="Arial,Helvetica,sans-serif" font-size="{font}" fill="#FAFBFF" '
                  f'x="{left}" y="{height/2+font*.35:g}">{escape(label)}</text></g></svg>\n')
             ET.fromstring(svg)
             name=f'assets/badge-{slug}'+(f'-{mode}' if mode else '')+'.svg'
