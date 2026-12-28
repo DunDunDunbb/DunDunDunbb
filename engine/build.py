@@ -227,10 +227,15 @@ def display(data):
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
-        # Use distinct filenames for the single panel. A CDN can ignore query strings.
-        base=f'https://raw.githubusercontent.com/{facts.OWNER}/{facts.OWNER}/main/assets/'
-        version={'title':'hello2','visitor':'sparkle2','stats-solo':'monthly01'}[key]
-        picture=picture.replace('./assets/',base).replace('.svg"', f'.svg?v={version}"')
+        if key=='title':
+            # Immutable title artwork. Bump after publishing a new wordmark.
+            revision='666fc786eed151f34deddc7c7152debed0257dbd'
+            base=f'https://cdn.jsdelivr.net/gh/{facts.PROFILE}@{revision}/assets/'
+            picture=picture.replace('./assets/',base)
+        else:
+            base=f'https://raw.githubusercontent.com/{facts.PROFILE}/main/assets/'
+            version={'visitor':'sparkle2','stats-solo':'monthly01'}[key]
+            picture=picture.replace('./assets/',base).replace('.svg"', f'.svg?v={version}"')
         image(picture,link,join_previous)
 
     card('title',v.SIGNATURE,v.wordmark)

@@ -1,10 +1,10 @@
 <p align="center">
 <picture>
-  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/title-still-sm.svg?v=hello2">
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/title-still.svg?v=hello2">
-  <source media="(max-width: 840px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/title-day-sm.svg?v=hello2">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/title-night.svg?v=hello2">
-  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/title-day.svg?v=hello2" width="100%" align="middle" alt="Hello, i_am_DunDunDun">
+  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@666fc786eed151f34deddc7c7152debed0257dbd/assets/title-still-sm.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@666fc786eed151f34deddc7c7152debed0257dbd/assets/title-still.svg">
+  <source media="(max-width: 840px)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@666fc786eed151f34deddc7c7152debed0257dbd/assets/title-day-sm.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@666fc786eed151f34deddc7c7152debed0257dbd/assets/title-night.svg">
+  <img src="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@666fc786eed151f34deddc7c7152debed0257dbd/assets/title-day.svg" width="100%" align="middle" alt="Hello, i_am_DunDunDun">
 </picture><br>
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/drive.png">
