@@ -57,8 +57,10 @@ def display(data):
 
     card('title',v.SIGNATURE,v.wordmark)
     image('''<picture>
+  <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: reduce)" srcset="./assets/drive.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/drive.gif">
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/cover.png">
-  <img src="./assets/cover.svg" width="100%" align="middle" alt="To the Moon · David and Lucy watching Earth from the lunar surface">
+  <img src="./assets/cover.svg" width="100%" align="middle" alt="David and Lucy on a desert drive in light mode or on the Moon in dark mode">
 </picture>''',join_previous=True)
     card('visitor',v.intro_label(data),v.visitor,data,link=GITHUB,join_previous=True)
     card('stats',v.overview_label(data),v.overview,data)
@@ -85,8 +87,8 @@ def build(root,refresh=False,check=False):
     if design['scheme']!='orbit':raise ValueError('Wrong design')
     folder=root/'assets'
     if folder.is_symlink() or folder.resolve().parent!=root:raise ValueError('Unexpected assets folder')
-    for ext in ('svg','png'):
-        art=folder/f'cover.{ext}'
+    for ext in ('svg','png','drive.gif','drive.png'):
+        art=folder/(ext if '.' in ext else f'cover.{ext}')
         if art.is_symlink() or hashlib.sha256(art.read_bytes()).hexdigest()!=design['scene'][ext]:
             raise ValueError('Cover changed. Check the original art and rebuild the local scene manifest.')
     # Complete collection, validation and rendering before touching any files.
@@ -97,7 +99,7 @@ def build(root,refresh=False,check=False):
     if check:
         bad=[k for k,b in expected.items() if not (root/k).is_file() or (root/k).read_bytes()!=b]
         if bad:raise ValueError('Generated files do not match public data: '+', '.join(bad))
-        print(f'Offline verification passed for {len(expected)} outputs and both cover files.')
+        print(f'Offline verification passed for {len(expected)} outputs and all four cover files.')
     else:
         changed=sum(write_changed(root/k,b) for k,b in expected.items())
         print(f'Updated {changed} files.')

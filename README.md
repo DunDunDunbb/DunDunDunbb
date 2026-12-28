@@ -6,8 +6,10 @@
   <img src="./assets/title-day.svg" width="100%" align="middle" alt="i_am_DunDunDun">
 </picture><br>
 <picture>
+  <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: reduce)" srcset="./assets/drive.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/drive.gif">
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/cover.png">
-  <img src="./assets/cover.svg" width="100%" align="middle" alt="To the Moon · David and Lucy watching Earth from the lunar surface">
+  <img src="./assets/cover.svg" width="100%" align="middle" alt="David and Lucy on a desert drive in light mode or on the Moon in dark mode">
 </picture><br>
 <a href="https://github.com/DunDunDunbb"><picture>
   <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="./assets/visitor-night-sm.svg">
