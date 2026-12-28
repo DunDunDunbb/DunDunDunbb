@@ -19,7 +19,10 @@
 </picture></a>
 </p>
 
-🔧 I enjoy exploring **open-source projects** and helping others **fix bugs**. Feel free to reach out if you need a hand. Every bug is an **opportunity to learn**!
+<p align="center">
+I enjoy exploring <strong>open-source projects</strong> and helping others <strong>fix bugs</strong>.<br>
+Feel free to reach out if you need a hand. Every bug is an opportunity to learn!
+</p>
 
 <p align="center">
 <picture><source media="(max-width: 387px)" srcset="./assets/badge-javascript-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-javascript.svg"><img src="./assets/badge-javascript-sm.svg" alt="JavaScript" align="middle"></picture>

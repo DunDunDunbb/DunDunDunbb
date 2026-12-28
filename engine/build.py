@@ -164,8 +164,10 @@ def display(data):
 </picture>''',join_previous=True)
     card('visitor',v.intro_label(data),v.visitor,data,link=GITHUB,join_previous=True)
     blocks.append(
-        '🔧 I enjoy exploring **open-source projects** and helping others **fix bugs**. '
-        'Feel free to reach out if you need a hand. Every bug is an **opportunity to learn**!'
+        '<p align="center">\n'
+        'I enjoy exploring <strong>open-source projects</strong> and helping others <strong>fix bugs</strong>.<br>\n'
+        'Feel free to reach out if you need a hand. Every bug is an opportunity to learn!\n'
+        '</p>'
     )
     image(stack_badges(files))
     card('stats-solo',panels.label(data),panels.draw,data)
