@@ -21,10 +21,12 @@
 
 <p align="center">
 <picture>
-  <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="./assets/stats-night-sm.svg">
-  <source media="(max-width: 840px)" srcset="./assets/stats-day-sm.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/stats-night.svg">
-  <img src="./assets/stats-day.svg" width="100%" align="middle" alt="GitHub Stats · 0 stars, 15 public commits, 1 pull request, 0 issues, contributed to 4 public repositories. Most Used Languages · JavaScript 81.06%, HTML 9.47%, Python 8.53%, PowerShell 0.94%">
+  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="./assets/stats-still-sm.svg?v=rank">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/stats-still.svg?v=rank">
+  <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="./assets/stats-night-sm.svg?v=rank">
+  <source media="(max-width: 840px)" srcset="./assets/stats-day-sm.svg?v=rank">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stats-night.svg?v=rank">
+  <img src="./assets/stats-day.svg?v=rank" width="100%" align="middle" alt="GitHub Stats · 0 stars, 18 public commits, 1 pull request, 0 issues, contributed to 4 public repositories. Community Rank C, ring progress 1.24%. Estimate by GitHub Readme Stats, not an official GitHub rating. Most Used Languages · JavaScript 81.06%, HTML 9.47%, Python 8.53%, PowerShell 0.94%">
 </picture>
 </p>
 

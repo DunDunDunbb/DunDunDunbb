@@ -1,4 +1,4 @@
-"""Rebuild the single To the Moon profile. No credentials, private APIs or writes during --check."""
+"""Rebuild the road and moon profile. Offline verification never writes files."""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -10,6 +10,7 @@ import json
 import os
 
 import facts
+import community_rank
 import visual as v
 
 GITHUB='https://github.com/'+facts.OWNER
@@ -19,10 +20,12 @@ MODES=[(True,True,'night-sm'),(False,True,'day-sm'),(True,False,'night'),(False,
 
 
 def validate(data):
-    if set(data)!={'owner','stars','languages',*facts.METRICS,'contributed_repos','repo_visitors_14d'} or data['owner']!=facts.OWNER:
+    if set(data)!={'owner','stars','languages',*facts.METRICS,*community_rank.KEYS,'contributed_repos','repo_visitors_14d'} or data['owner']!=facts.OWNER:
         raise ValueError('Unexpected account or public data fields')
     for key in ['stars',*facts.METRICS,'contributed_repos']:
         facts.number(data[key])
+    community_rank.calculate(data)
+    if data['rank_stars'] < data['stars']:raise ValueError('Inconsistent star counts')
     records=sum(data[key] for key in facts.METRICS)
     if data['contributed_repos']>records or bool(records)!=bool(data['contributed_repos']):
         raise ValueError('Inconsistent public repository count')
@@ -30,6 +33,17 @@ def validate(data):
     for name,value in data['languages'].items():
         if not name or len(name)>100 or any(ord(ch)<32 for ch in name):raise ValueError('Invalid language name')
         facts.number(value)
+
+
+def mobile_pair(day,night):
+    # GitHub may replace a compound source media query with a theme-only query.
+    # Keep the width test independent and inherit the embedding page's color scheme.
+    prefix,day_art=day.split('</style>',1)
+    night_art=night.split('</style>',1)[1].split('</svg>')[0]
+    night_art=night_art.replace('id="silver"','id="n-silver"').replace('id="halo"','id="n-halo"')
+    night_art=night_art.replace('url(#silver)','url(#n-silver)').replace('url(#halo)','url(#n-halo)')
+    return (prefix+'.moon{display:none}@media(prefers-color-scheme:dark){.road{display:none}.moon{display:inline}}</style>'
+            +'<g class="road">'+day_art.split('</svg>')[0]+'</g><g class="moon">'+night_art+'</g></svg>\n')
 
 
 def display(data):
@@ -45,14 +59,27 @@ def display(data):
         if key not in FAMILIES:raise ValueError('Unregistered asset family')
         for dark,sm,mode in MODES:
             svg=draw(v.Canvas(dark,sm),*args)
+            if key=='stats' and mode=='day-sm':
+                svg=mobile_pair(svg,files['assets/stats-night-sm.svg'])
             ET.fromstring(svg)
             files[f'assets/{key}-{mode}.svg']=svg
-        picture=f'''<picture>
+        stills=''
+        if key=='stats':
+            for sm,suffix in [(False,''),(True,'-sm')]:
+                pair=mobile_pair(*(draw(v.Canvas(dark,sm),*args,animated=False) for dark in (False,True)))
+                ET.fromstring(pair)
+                files[f'assets/stats-still{suffix}.svg']=pair
+            stills="""
+  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="./assets/stats-still-sm.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/stats-still.svg">"""
+        picture=f'''<picture>{stills}
   <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="./assets/{key}-night-sm.svg">
   <source media="(max-width: 840px)" srcset="./assets/{key}-day-sm.svg">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
+        if key=='stats':
+            picture=picture.replace('.svg"', '.svg?v=rank"')
         image(picture,link,join_previous)
 
     card('title',v.SIGNATURE,v.wordmark)

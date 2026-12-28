@@ -1,4 +1,4 @@
-"""Public GitHub facts. Only an explicit, separate traffic request may use credentials."""
+"""Public GitHub aggregates. GraphQL and optional traffic use separate credentials."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +10,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 
@@ -148,8 +149,7 @@ def repos():
         if not isinstance(batch, list):
             raise ValueError('Public repositories unavailable')
         for r in batch:
-            if (r['private'] is False and r['visibility']=='public' and r['owner']['login']==OWNER
-                    and r['fork'] is False and r['name'].lower()!=OWNER.lower()):
+            if r['private'] is False and r['visibility']=='public' and r['owner']['login']==OWNER:
                 result.append(r)
         if len(batch) < 100:
             break
@@ -160,7 +160,10 @@ def repos():
 def repo_totals(pool):
     """Only release aggregate star and byte counts from a stable public repository set."""
     def identity(rows):
-        return {(r['id'], r['name']) for r in rows}
+        return {(r['id'], r['name'], r['fork']) for r in rows}
+
+    def original(r):
+        return r['fork'] is False and r['name'].lower()!=OWNER.lower()
 
     def language_counts(row):
         path = quote(row['name'], safe='')
@@ -174,7 +177,7 @@ def repo_totals(pool):
             public = repos()
             continue
         languages = {}
-        rows = list(pool.map(language_counts, public))
+        rows = list(pool.map(language_counts, filter(original, public)))
         verified = repos()
         if (any(row is None for row in rows) or len(public) != len(verified)
                 or identity(public) != identity(verified)):
@@ -185,7 +188,8 @@ def repo_totals(pool):
                 if number(n):
                     languages[name] = languages.get(name, 0) + n
         return {
-            'stars': sum(number(r['stargazers_count']) for r in verified),
+            'stars': sum(number(r['stargazers_count']) for r in verified if original(r)),
+            'rank_stars': sum(number(r['stargazers_count']) for r in verified),
             'languages': dict(sorted(languages.items(), key=lambda pair: (-pair[1], pair[0]))),
         }
     raise GitHubUnavailable('Public repository list did not stabilize. Retry later.')
@@ -205,13 +209,58 @@ def traffic(key=None):
         return None
 
 
+def rank_contributions():
+    # Same default window as the upstream fetcher. No repo names or user tokens
+    # are written to disk. A local gh login may see more than the public account.
+    query = """query($login:String!) {
+      user(login:$login) {
+        followers { totalCount }
+        contributionsCollection {
+          totalCommitContributions totalPullRequestReviewContributions
+          commits: commitContributionsByRepository(maxRepositories:100) {
+            repository { visibility } contributions { totalCount }
+          }
+          reviews: pullRequestReviewContributionsByRepository(maxRepositories:100) {
+            repository { visibility } contributions { totalCount }
+          }
+        }
+      }
+    }"""
+    try:
+        env = os.environ.copy()
+        env.pop('PROFILE_TRAFFIC_TOKEN', None)
+        result = subprocess.run(['gh', 'api', '--hostname', 'github.com', 'graphql',
+                                 '-f', 'query='+query, '-f', 'login='+OWNER],
+                                env=env, capture_output=True, timeout=45, check=True)
+        doc = json.loads(result.stdout)
+        if doc.get('errors'):
+            raise ValueError('Incomplete GraphQL response')
+        user = doc['data']['user']
+        collection = user['contributionsCollection']
+        def public_total(field, aggregate):
+            rows = collection[field]
+            if not isinstance(rows, list):
+                raise ValueError('Missing contribution breakdown')
+            counts = [(row['repository']['visibility'], number(row['contributions']['totalCount']))
+                      for row in rows]
+            if sum(n for _, n in counts) != number(collection[aggregate]):
+                raise ValueError('Incomplete contribution breakdown')
+            return sum(n for visibility, n in counts if visibility == 'PUBLIC')
+        return {'rank_commits': public_total('commits','totalCommitContributions'),
+                'reviews': public_total('reviews','totalPullRequestReviewContributions'),
+                'followers': number(user['followers']['totalCount'])}
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
+        raise GitHubUnavailable('Rank inputs unavailable or incomplete. Check gh authentication and try again. No files updated.') from None
+
+
 def collect():
     with ThreadPoolExecutor(max_workers=4) as pool:
+        rank = pool.submit(rank_contributions)
         futures = {k:pool.submit(search,k) for k in METRICS}
         totals = repo_totals(pool)
         results = {k:v.result() for k,v in futures.items()}
         contributed = set().union(*(projects for _,projects in results.values()))
-        return {'owner':OWNER, **totals,
+        return {'owner':OWNER, **totals, **rank.result(),
                 **{k:count for k,(count,_) in results.items()},
                 'contributed_repos':len(contributed),
                 'repo_visitors_14d':traffic(os.environ.get('PROFILE_TRAFFIC_TOKEN'))}

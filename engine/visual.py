@@ -1,10 +1,11 @@
-"""A restrained, two-column profile. Only the scene and type have motion."""
+"""Profile lettering, signature, community rank and language shares."""
 from __future__ import annotations
 
 import json
 from html import escape
 from pathlib import Path
 from facts import OWNER
+import community_rank
 
 SIGNATURE='i_am_DunDunDun'
 INTRO=('between code and imagination,','i create a world of my own')
@@ -136,8 +137,16 @@ def visitor(c,data):
     return c.finish(height,intro_label(data),top_space=16)
 
 
-MEASURES = (('Stars','stars'), ('Commits','commits'), ('PRs','pr'), ('Issues','issue'),
-            ('Contributed to','contributed_repos'))
+MEASURES = (('Stars earned','stars'), ('Public commits','commits'), ('Pull requests','pr'),
+            ('Issues opened','issue'), ('Contributed to','contributed_repos'))
+ICON_KEYS = ('commits','pr','issue')
+ICONS = {
+    'stars':'<path d="M12 2.7l2.86 5.97 6.54.9-4.77 4.57 1.19 6.49L12 17.5l-5.82 3.13 1.19-6.49L2.6 9.57l6.54-.9Z"/>',
+    'commits':'<path d="M2 12h5m10 0h5"/><circle cx="12" cy="12" r="5"/>',
+    'pr':'<path d="M5.5 8v8m6.5-10h3.5q3 0 3 3v7M15 3l-3 3 3 3"/><circle cx="5.5" cy="5.5" r="2.4"/><circle cx="5.5" cy="18.5" r="2.4"/><circle cx="18.5" cy="18.5" r="2.4"/>',
+    'issue':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>',
+    'contributed_repos':'<path d="M4 18V5.5A2.5 2.5 0 0 1 6.5 3H20v17h-3M4 18a2.5 2.5 0 0 1 2.5-2.5H20M4 18q0 2 2.5 2M9 16v6l2.5-1.8L14 22v-6M8 7h6"/>'
+}
 
 
 def overview_label(data):
@@ -146,45 +155,89 @@ def overview_label(data):
     repos = data['contributed_repos']
     parts.append(f"contributed to {repos} public " + ('repository' if repos==1 else 'repositories'))
     langs = ', '.join(f'{name} {share:.2f}%' for name,share in percentages(data['languages']))
-    return 'GitHub Stats · ' + ', '.join(parts) + '. Most Used Languages · ' + (langs or 'No public data')
+    level, percentile=community_rank.calculate(data)
+    return ('GitHub Stats · '+', '.join(parts)+f'. Community Rank {level}, ring progress {100-percentile:.2f}%. '
+            +'Estimate by GitHub Readme Stats, not an official GitHub rating. '
+            +'Most Used Languages · '+(langs or 'No public data'))
 
 
-def overview(c, data):
-    """One transparent SVG. Two 65/35 columns on desktop, stacked on a phone."""
-    m, w, pad = c.mobile, c.w, c.pad
-    end = w-pad
-    split = pad + (w-2*pad)*.65
-    top = 31 if m else 36
-    c.line(pad, .5, end, .5)
-    c.heading(pad, top, 'GitHub Stats')
-    if not m:
-        c.line(split, 20, split, 181)
-    first,last = (pad+25,end-32) if m else (pad+27,split-85)
-    baseline = 76 if m else 117
-    for index, (label, key) in enumerate(MEASURES):
-        x = first + (last-first)*index/(len(MEASURES)-1)
-        if m and key=='contributed_repos':
-            label = 'Projects'
-        value = f'{data[key]:,}'
-        size = min(26 if m else 34, (100 if m else 147)/len(value))
-        c.txt(x, baseline, value, size, c.ice, 450, 'middle')
-        c.txt(x, baseline+(25 if m else 30), label, 14.6 if m else 15.5, c.second, 400, 'middle')
-
-    left = pad if m else split+29
-    heading = 150 if m else top
-    c.heading(left, heading, 'Most Used Languages')
-    rows = percentages(data['languages'])
-    palette = ((c.ice,'#c1c6ec','#94bfdc','#d9e6ee') if c.dark else
-               (c.ice,'#71669c','#447798','#546e85'))
-    for index, (name, share) in enumerate(rows):
-        y = heading + 32 + index * (34 if m else 35)
-        label = name if len(name)<=21 else name[:20]+'…'
-        c.txt(left, y, label, 15 if m else 15.5, c.second)
-        c.txt(end, y, f'{share:.2f}%', 14.8 if m else 15.5, c.ink, 400, 'end')
-        # The fill has square ends and no minimum width, even for a share below 1%.
-        c.line(left, y+8, end, y+8, c.line_color, 2)
-        c.line(left, y+8, left+(end-left)*share/100, y+8, palette[index], 2)
-    if not rows:
-        c.txt(left, heading+34, 'No public data', 15, c.second)
-    height = heading+52+(max(1,len(rows))-1)*34 if m else 193
-    return c.finish(height, overview_label(data))
+def overview(c, data, *, animated=True):
+    """Paired cards with GitHub Readme Stats rank and public language shares."""
+    m=c.mobile
+    w=c.w
+    left=w if m else 490
+    gap=14 if m else 16
+    h=242 if m else 250
+    rx,ry=(0,h+gap) if m else (left+gap,0)
+    pad=20 if m else 24
+    if c.dark:
+        bg,edge,track='#0d2239','#294861','#243e58'
+        heading,ink,sub,number='#a9dcff','#dceafa','#9ebbd0','#f1f7ff'
+        blue,lilac,mint,amber='#7dceff','#baa6ff','#76e2cc','#ffcca2'
+        bars=(blue,lilac,mint,'#f1b2d6')
+    else:
+        bg,edge,track='#fff9ec','#e7d9bd','#ece4d1'
+        heading,ink,sub,number='#075e76','#273f56','#53677a','#0b304c'
+        blue,lilac,mint,amber='#078ba5','#eeac27','#4876bc','#c7880f'
+        bars=(blue,lilac,mint,'#e27455')
+    hues=dict(zip(ICON_KEYS,(blue,lilac,mint)))
+    motion_css=(
+        '@keyframes fillBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}'
+        '@keyframes reveal{from{opacity:0}to{opacity:1}}'
+        '@keyframes sweep{from{stroke-dashoffset:100}}'
+        '.fill,.share,.sweep{animation-duration:1.06s;animation-fill-mode:both;'
+        'animation-timing-function:cubic-bezier(.32,.06,.22,1)}'
+        '.fill{transform-origin:0 0;animation-name:fillBar}.share{animation-name:reveal}'
+        '.sweep{animation-name:sweep}'
+        '@media print{.fill,.share,.sweep{animation:none!important}}')
+    if animated:c.css.append(motion_css)
+    body=16 if m else 16.5
+    for x,y,width,name in [(0,0,left,'GitHub Stats'),(rx,ry,w-rx,'Most Used Languages')]:
+        c.rect(x+.5,y+.5,width-1,h-1,6,bg,f'stroke="{edge}" stroke-width="1"')
+        c.txt(x+pad,y+33,name,20 if m else 21,heading,600,space=-.35,mono=True)
+        c.line(x+pad,y+48.5,x+width-pad,y+48.5,edge)
+        c.line(x+pad,y+48.5,x+pad+24,y+48.5,blue,2)
+    column=203 if m else 249
+    mid=143 if m else 147
+    cy=125 if m else 128
+    cx=294 if m else 370
+    for i,(label,key) in enumerate(MEASURES):
+        y=mid+(i-2)*(33 if m else 34)
+        tone=hues.get(key,amber if key=='stars' else sub)
+        c.add(f'<g transform="translate({pad} {y-10}) scale(.83333)" fill="none" color="{tone}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">{ICONS[key]}</g>')
+        if m and key=='contributed_repos':label='Repositories'
+        c.txt(pad+30,y+5.5,label,body,ink,450)
+        count=data[key]
+        value=f'{count:,}'
+        if key=='contributed_repos' and not m:value+=' repo' if count==1 else ' repos'
+        c.txt(column,y+5.5,value,min(body+1,(64 if m else 132)/max(1,len(value))),number,600,'end',mono=True)
+    level, percentile=community_rank.calculate(data)
+    radius=46 if m else 53
+    sw=8 if m else 9
+    circle=f'cx="{cx}" cy="{cy}" r="{radius}" stroke-width="{sw}" fill="none"'
+    c.add(f'<circle {circle} stroke="{track}"/>')
+    # With pathLength=100 the actual offset equals upstream percentile.
+    # Omit zero-progress strokes entirely, including their rounded end caps.
+    if percentile < 100:
+        c.add(f'<circle {circle} class="sweep" pathLength="100" transform="rotate(-90 {cx} {cy})" '
+              f'stroke="{blue}" stroke-linecap="round" stroke-dasharray="100 100" '
+              f'stroke-dashoffset="{percentile:.12f}"/>')
+    c.txt(cx,cy+(12 if m else 14),level.replace('-', '−'),38 if m else 44,number,600,'middle',-.8,mono=True)
+    c.txt(cx,mid+(66 if m else 68)+5.5,'Community Rank',13.5 if m else 14.5,sub,500,'middle',-.16)
+    rows=percentages(data['languages'])
+    x,end=rx+pad,w-pad
+    length=end-x
+    for i,(name,share) in enumerate(rows):
+        y=ry+76+i*(44 if m else 45)
+        label=name if len(name)<=23 else name[:22]+'…'
+        c.txt(x,y,label,body,ink,450)
+        c.add('<g class="share">')
+        c.txt(end,y,f'{share:.2f}%',body+1,number,600,'end',mono=True)
+        c.add('</g>')
+        c.rect(x,y+10,length,8,4,track)
+        if share>0:
+            c.add(f'<g transform="translate({x} {y+10})"><g class="fill">')
+            c.rect(0,0,length*share/100,8,4,bars[i])
+            c.add('</g></g>')
+    if not rows:c.txt(x,ry+84,'No public data',16,sub)
+    return c.finish(2*h+gap if m else h,overview_label(data))
