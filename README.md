@@ -38,7 +38,7 @@
   <source media="(max-width: 840px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day-sm.svg?v=single1">
   <source media="(max-width: 1119px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-mid.svg?v=single1">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-night.svg?v=single1">
-  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day.svg?v=single1" width="100%" align="middle" alt="GitHub Stats · 0 stars, 13 public commits, 1 pull request, 0 issues, contributed to 3 public repositories. Community Rank C, ring progress 0.98%. Estimate by GitHub Readme Stats, not an official GitHub rating.">
+  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day.svg?v=single1" width="100%" align="middle" alt="GitHub Stats · 0 stars, 14 public commits, 1 pull request, 0 issues, contributed to 3 public repositories. Community Rank C, ring progress 1.02%. Estimate by GitHub Readme Stats, not an official GitHub rating.">
 </picture>
 </p>
 
