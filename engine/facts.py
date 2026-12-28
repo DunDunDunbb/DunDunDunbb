@@ -97,7 +97,7 @@ def search_page(kind, scope, page):
     raise ValueError('Search incomplete')
 
 
-def search(kind, scope=None):
+def search(kind, scope=None, commit_ids=None):
     """Count author records and deduplicate public repository URLs in memory only."""
     if kind not in METRICS:
         raise ValueError('Unexpected statistic')
@@ -109,8 +109,8 @@ def search(kind, scope=None):
         if lo >= hi:
             raise ValueError('Too many records for a single day')
         middle = lo + (hi-lo)//2
-        left, a = search(kind, (lo, middle))
-        right, b = search(kind, (middle+timedelta(days=1), hi))
+        left, a = search(kind, (lo, middle), commit_ids)
+        right, b = search(kind, (middle+timedelta(days=1), hi), commit_ids)
         if left + right != total:
             raise ValueError('Public search changed during date partitioning')
         return total, a | b
@@ -138,6 +138,8 @@ def search(kind, scope=None):
             projects.add(url.casefold())
     if len(ids) != total:
         raise ValueError('Duplicate public search records')
+    if commit_ids is not None:
+        commit_ids.extend(sorted(ids))
     return total, projects
 
 
@@ -189,6 +191,7 @@ def repo_totals(pool):
                     languages[name] = languages.get(name, 0) + n
         return {
             'stars': sum(number(r['stargazers_count']) for r in verified if original(r)),
+            'forks': sum(number(r['forks_count']) for r in verified if original(r)),
             'rank_stars': sum(number(r['stargazers_count']) for r in verified),
             'languages': dict(sorted(languages.items(), key=lambda pair: (-pair[1], pair[0]))),
         }
@@ -217,6 +220,8 @@ def rank_contributions():
         followers { totalCount }
         contributionsCollection {
           totalCommitContributions totalPullRequestReviewContributions
+          restrictedContributionsCount
+          contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
           commits: commitContributionsByRepository(maxRepositories:100) {
             repository { visibility } contributions { totalCount }
           }
@@ -246,21 +251,54 @@ def rank_contributions():
             if sum(n for _, n in counts) != number(collection[aggregate]):
                 raise ValueError('Incomplete contribution breakdown')
             return sum(n for visibility, n in counts if visibility == 'PUBLIC')
-        return {'rank_commits': public_total('commits','totalCommitContributions'),
+        if collection['restrictedContributionsCount']:
+            raise ValueError('Cannot publish a calendar containing restricted contributions')
+        calendar = collection['contributionCalendar']
+        days = {date.fromisoformat(d['date']): number(d['contributionCount'])
+                for week in calendar['weeks'] for d in week['contributionDays']}
+        year = max(days).year
+        if sum(days.values()) != number(calendar['totalContributions']):
+            raise ValueError('Incomplete contribution calendar')
+        months = [0]*12
+        for day, count in days.items():
+            if day.year == year:
+                months[day.month-1] += count
+        return {'year':year, 'months':months, 'activity':sum(days.values()),
+                'rank_commits': public_total('commits','totalCommitContributions'),
                 'reviews': public_total('reviews','totalPullRequestReviewContributions'),
                 'followers': number(user['followers']['totalCount'])}
     except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
         raise GitHubUnavailable('Rank inputs unavailable or incomplete. Check gh authentication and try again. No files updated.') from None
 
 
+def changed_lines(ids):
+    """Batch public commit additions and deletions. Do not persist commit IDs."""
+    query = 'query($ids:[ID!]!){nodes(ids:$ids){...on Commit{additions deletions repository{visibility}}}}'
+    total = 0
+    for start in range(0,len(ids),50):
+        batch = ids[start:start+50]
+        payload = json.dumps(dict(query=query,variables=dict(ids=batch))).encode()
+        response = subprocess.run(['gh','api','--hostname','github.com','graphql','--input','-'],
+                                  input=payload,capture_output=True,check=True,timeout=45)
+        result = json.loads(response.stdout)
+        if result.get('errors') or len(result['data']['nodes']) != len(batch):
+            raise GitHubUnavailable('Incomplete commit totals')
+        for node in result['data']['nodes']:
+            if not node or node['repository']['visibility'] != 'PUBLIC':
+                raise GitHubUnavailable('Commit visibility changed')
+            total += number(node['additions']) + number(node['deletions'])
+    return total
+
+
 def collect():
+    ids = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         rank = pool.submit(rank_contributions)
-        futures = {k:pool.submit(search,k) for k in METRICS}
+        futures = {k:pool.submit(search,k,None,ids if k=="commits" else None) for k in METRICS}
         totals = repo_totals(pool)
         results = {k:v.result() for k,v in futures.items()}
         contributed = set().union(*(projects for _,projects in results.values()))
-        return {'owner':OWNER, **totals, **rank.result(),
+        return {'owner':OWNER, 'lines':changed_lines(ids), **totals, **rank.result(),
                 **{k:count for k,(count,_) in results.items()},
                 'contributed_repos':len(contributed),
                 'repo_visitors_14d':traffic(os.environ.get('PROFILE_TRAFFIC_TOKEN'))}

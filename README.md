@@ -20,22 +20,31 @@
 </p>
 
 <p align="center">
-<picture>
-  <source media="(max-width: 560px)" srcset="./assets/stack-sm.svg">
-  <img src="./assets/stack.svg" align="middle" alt="JavaScript, Node.js, Python, Go, Luau, HTML5, CSS, SQLite, PostgreSQL, Linux, PowerShell, Git, GitHub Actions">
-</picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-javascript-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-javascript.svg"><img src="./assets/badge-javascript-sm.svg" alt="JavaScript" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-python-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-python.svg"><img src="./assets/badge-python-sm.svg" alt="Python" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-go-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-go.svg"><img src="./assets/badge-go-sm.svg" alt="Go" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-luau-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-luau.svg"><img src="./assets/badge-luau-sm.svg" alt="Luau" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-css-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-css.svg"><img src="./assets/badge-css-sm.svg" alt="CSS" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-nodedotjs-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-nodedotjs.svg"><img src="./assets/badge-nodedotjs-sm.svg" alt="Node.js" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-html5-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-html5.svg"><img src="./assets/badge-html5-sm.svg" alt="HTML5" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-sqlite-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-sqlite.svg"><img src="./assets/badge-sqlite-sm.svg" alt="SQLite" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-postgresql-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-postgresql.svg"><img src="./assets/badge-postgresql-sm.svg" alt="PostgreSQL" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-linux-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-linux.svg"><img src="./assets/badge-linux-sm.svg" alt="Linux" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-powershell-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-powershell.svg"><img src="./assets/badge-powershell-sm.svg" alt="PowerShell" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-git-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-git.svg"><img src="./assets/badge-git-sm.svg" alt="Git" align="middle"></picture>
+<picture><source media="(max-width: 387px)" srcset="./assets/badge-githubactions-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-githubactions.svg"><img src="./assets/badge-githubactions-sm.svg" alt="GitHub Actions" align="middle"></picture>
 </p>
 
 <p align="center">
 <picture>
-  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-still-sm.svg?v=single1">
-  <source media="(max-width: 1119px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-still-mid.svg?v=single1">
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-still.svg?v=single1">
-  <source media="(max-width: 840px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day-sm.svg?v=single1">
-  <source media="(max-width: 1119px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-mid.svg?v=single1">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-night.svg?v=single1">
-  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day.svg?v=single1" width="100%" align="middle" alt="GitHub Stats · 0 stars, 14 public commits, 1 pull request, 0 issues, contributed to 3 public repositories. Community Rank C, ring progress 1.02%. Estimate by GitHub Readme Stats, not an official GitHub rating.">
+  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-still-sm.svg?v=monthly01">
+  <source media="(max-width: 1119px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-still-mid.svg?v=monthly01">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-still.svg?v=monthly01">
+  <source media="(max-width: 840px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day-sm.svg?v=monthly01">
+  <source media="(max-width: 1119px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-mid.svg?v=monthly01">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-night.svg?v=monthly01">
+  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day.svg?v=monthly01" width="100%" align="middle" alt="GitHub Overview · Stars earned: 0, Forks: 0, Contributions · 12mo: 23, Public commits: 15, Lines changed: 2752, Pull requests: 1, Issues opened: 0, Repositories: 3. Monthly Contributions 2026.">
 </picture>
 </p>
 
-<p align="center"><sub>To the Moon 🌙</sub></p>
+<p align="center"><img src="./assets/to-the-moon.svg" alt="TO THE MOON" width="200"></p>
