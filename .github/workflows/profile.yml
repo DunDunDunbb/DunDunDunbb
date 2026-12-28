@@ -43,7 +43,7 @@ jobs:
           git diff --cached --quiet
           git add -- README.md public.json assets/{title,visitor,stats}-{day,night,day-sm,night-sm}.svg
           if [[ -f assets/stats-still.svg ]]; then
-            git add -- assets/stats-still.svg assets/stats-still-sm.svg
+            git add -- assets/{title,visitor,stats}-still{,-sm}.svg
           fi
           if git diff --cached --quiet; then
             echo 'No profile changes.'
