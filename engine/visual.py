@@ -178,82 +178,105 @@ def overview_label(data):
             +'Most Used Languages · '+(langs or 'No public data'))
 
 
-def overview(c, data, *, animated=True):
-    """Paired cards with GitHub Readme Stats rank and public language shares."""
-    m=c.mobile
-    w=c.w
-    left=w if m else 490
-    gap=14 if m else 16
-    h=242 if m else 250
+# All coordinates use native SVG units. Text and layout are identical at rest
+# for the animated and still versions.
+CARD_RADIUS = 16
+BAR_HEIGHT = 4
+REGULAR, EMPHASIS = 400, 600
+STATS_MOTION = (
+    ':root{--enter:cubic-bezier(0,0,.58,1);--draw:320ms;--fade:200ms}'
+    '@keyframes fillBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}'
+    '@keyframes reveal{from{opacity:0}to{opacity:1}}'
+    '@keyframes sweep{from{stroke-dashoffset:100}}'
+    '.fill,.sweep,.share{animation-duration:var(--draw);animation-fill-mode:backwards;'
+    'animation-timing-function:var(--enter)}'
+    '.fill{transform-origin:0 0;animation-name:fillBar}'
+    '.share{animation-name:reveal;animation-duration:var(--fade)}'
+    '.sweep{animation-name:sweep}'
+    '@media print{.fill,.sweep,.share{animation:none!important}}'
+)
+
+
+def panel(c,x,y,width,height,fill):
+    """Two mirrored cubic segments per corner, flat curvature at straight joins."""
+    r=CARD_RADIUS
+    path=[f'M{x+r} {y}']
+    for ox,oy,ux,uy in [(x+width-r,y,1,0),(x+width,y+height-r,0,1),
+                        (x+r,y+height,-1,0),(x,y+r,0,-1)]:
+        def point(a,b):
+            return f'{ox+r*(a*ux-b*uy):.2f} {oy+r*(a*uy+b*ux):.2f}'
+        path.append(f'L{ox} {oy}C{point(.32,0)} {point(.53,0)} {point(.75,.25)}'
+                    f'C{point(1,.47)} {point(1,.68)} {point(1,1)}')
+    c.add(f'<path fill="{fill}" d="{"".join(path)}Z"/>')
+
+
+def overview(c,data,*,animated=True):
+    m,w=c.mobile,c.w
+    h,gap,pad=(200,12,16) if m else (204,16,20)
+    left=w if m else 464
     rx,ry=(0,h+gap) if m else (left+gap,0)
-    pad=20 if m else 24
     if c.dark:
-        bg,edge,track='#111c29','#2c3c4e','#26384a'
-        heading,ink,sub,number='#b8dfff','#dce6f0','#a6b9c9','#f1f7ff'
-        blue,lilac,mint,amber='#7dceff','#baa6ff','#76e2cc','#ffcca2'
-        bars=(blue,lilac,mint,'#f1b2d6')
+        bg,rule,track='#111d2b','#304358','#263b50'
+        heading,ink,sub,number='#bce1ff','#d6e3ef','#a7bed1','#edf7ff'
+        blue,lilac,mint,amber='#7ecfff','#b9adff','#72dccc','#ffd09b'
+        bars=(blue,lilac,mint,'#f6afd0')
     else:
-        bg,edge,track='#fff9ec','#e7d9bd','#ece4d1'
-        heading,ink,sub,number='#075e76','#273f56','#53677a','#0b304c'
-        blue,lilac,mint,amber='#078ba5','#eeac27','#4876bc','#c7880f'
-        bars=(blue,lilac,mint,'#e27455')
-    hues=dict(zip(ICON_KEYS,(blue,lilac,mint)))
-    motion_css=(
-        '@keyframes fillBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}'
-        '@keyframes reveal{from{opacity:0}to{opacity:1}}'
-        '@keyframes sweep{from{stroke-dashoffset:100}}'
-        '.fill,.share,.sweep{animation-duration:1.06s;animation-fill-mode:both;'
-        'animation-timing-function:cubic-bezier(.32,.06,.22,1)}'
-        '.fill{transform-origin:0 0;animation-name:fillBar}.share{animation-name:reveal}'
-        '.sweep{animation-name:sweep}'
-        '@media print{.fill,.share,.sweep{animation:none!important}}')
-    if animated:c.css.append(motion_css)
-    body=16 if m else 16.5
+        bg,rule,track='#fff9ed','#e1d5bd','#ece3d2'
+        heading,ink,sub,number='#075e76','#293f52','#526779','#10334b'
+        blue,lilac,mint,amber='#0789a0','#dda02b','#507bc2','#b8760b'
+        bars=(blue,lilac,mint,'#dc745b')
+    if animated:
+        c.css.append(STATS_MOTION)
+    body=16
+    title=18 if m else 19
     for x,y,width,name in [(0,0,left,'GitHub Stats'),(rx,ry,w-rx,'Most Used Languages')]:
-        c.rect(x+.5,y+.5,width-1,h-1,6,bg,f'stroke="{edge}" stroke-width="1"')
-        c.txt(x+pad,y+33,name,20 if m else 21,heading,600,space=-.35,mono=True)
-        c.line(x+pad,y+48.5,x+width-pad,y+48.5,edge)
-    column=203 if m else 249
-    mid=143 if m else 147
-    cy=125 if m else 128
-    cx=294 if m else 370
+        panel(c,x,y,width,h,bg)
+        c.txt(x+pad,y+28,name,title,heading,EMPHASIS,space=-.25)
+        c.line(x+pad,y+40.5,x+width-pad,y+40.5,rule,.8)
+
+    column=220 if m else 260
+    cx=304 if m else 364
+    cy=104 if m else 106
+    baseline=66 if m else 68
+    hues=dict(zip(ICON_KEYS,(blue,lilac,mint)))
     for i,(label,key) in enumerate(MEASURES):
-        y=mid+(i-2)*(33 if m else 34)
+        y=baseline+i*28
         tone=hues.get(key,amber if key=='stars' else sub)
-        c.add(f'<g transform="translate({pad} {y-10}) scale(.83333)" fill="none" color="{tone}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">{ICONS[key]}</g>')
-        if m and key=='contributed_repos':label='Repositories'
-        c.txt(pad+30,y+5.5,label,body,ink,450)
-        count=data[key]
-        value=f'{count:,}'
-        if key=='contributed_repos' and not m:value+=' repo' if count==1 else ' repos'
-        c.txt(column,y+5.5,value,min(body+1,(64 if m else 132)/max(1,len(value))),number,600,'end',mono=True)
-    level, percentile=community_rank.calculate(data)
-    radius=46 if m else 53
-    sw=8 if m else 9
-    circle=f'cx="{cx}" cy="{cy}" r="{radius}" stroke-width="{sw}" fill="none"'
+        c.add(f'<g transform="translate({pad} {y-15}) scale(.75)" fill="none" color="{tone}" '
+              f'stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" '
+              f'stroke-linecap="round">{ICONS[key]}</g>')
+        if key=='contributed_repos':
+            label='Repositories' if m else 'Repos contributed to'
+        c.txt(pad+28,y,label,body,ink,REGULAR)
+        value=f'{data[key]:,}'
+        c.txt(column,y,value,min(body,(80 if m else 108)/len(value)),number,EMPHASIS,'end',mono=True)
+
+    level,percentile=community_rank.calculate(data)
+    radius=36 if m else 40
+    circle=f'cx="{cx}" cy="{cy}" r="{radius}" stroke-width="5" fill="none"'
     c.add(f'<circle {circle} stroke="{track}"/>')
-    # With pathLength=100 the actual offset equals upstream percentile.
-    # Omit zero-progress strokes entirely, including their rounded end caps.
-    if percentile < 100:
+    if percentile<100:
         c.add(f'<circle {circle} class="sweep" pathLength="100" transform="rotate(-90 {cx} {cy})" '
               f'stroke="{blue}" stroke-linecap="round" stroke-dasharray="100 100" '
               f'stroke-dashoffset="{percentile:.12f}"/>')
-    c.txt(cx,cy+(12 if m else 14),level.replace('-', '−'),38 if m else 44,number,600,'middle',-.8,mono=True)
-    c.txt(cx,mid+(66 if m else 68)+5.5,'Community Rank',13.5 if m else 14.5,sub,500,'middle',-.16)
+    c.txt(cx,cy+10,level.replace('-', '−'),30 if m else 32,number,EMPHASIS,'middle',mono=True)
+    c.txt(cx,cy+radius+24,'Community Rank',12.5 if m else 13,sub,REGULAR,'middle')
+
     rows=percentages(data['languages'])
     x,end=rx+pad,w-pad
     length=end-x
     for i,(name,share) in enumerate(rows):
-        y=ry+76+i*(44 if m else 45)
+        y=ry+baseline+i*36
         label=name if len(name)<=23 else name[:22]+'…'
-        c.txt(x,y,label,body,ink,450)
+        c.txt(x,y,label,body,ink,REGULAR)
         c.add('<g class="share">')
-        c.txt(end,y,f'{share:.2f}%',body+1,number,600,'end',mono=True)
+        c.txt(end,y,f'{share:.2f}%',body,number,EMPHASIS,'end',mono=True)
         c.add('</g>')
-        c.rect(x,y+10,length,8,4,track)
+        c.rect(x,y+8,length,BAR_HEIGHT,BAR_HEIGHT/2,track)
         if share>0:
-            c.add(f'<g transform="translate({x} {y+10})"><g class="fill">')
-            c.rect(0,0,length*share/100,8,4,bars[i])
+            c.add(f'<g transform="translate({x} {y+8})"><g class="fill">')
+            c.rect(0,0,length*share/100,BAR_HEIGHT,BAR_HEIGHT/2,bars[i])
             c.add('</g></g>')
-    if not rows:c.txt(x,ry+84,'No public data',16,sub)
+    if not rows:
+        c.txt(x,ry+baseline,'No public data',body,sub)
     return c.finish(2*h+gap if m else h,overview_label(data))
