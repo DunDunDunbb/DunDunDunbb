@@ -163,16 +163,10 @@ def display(data):
   <img src="./assets/drive.gif" width="100%" align="middle" alt="David and Lucy on a desert drive">
 </picture>''',join_previous=True)
     card('visitor',v.intro_label(data),v.visitor,data,link=GITHUB,join_previous=True)
-    bio = ('I love exploring open-source projects.',
-           'Always happy to help fix bugs and learn along the way.')
-    lines = ''.join(f'<text x="180" y="{y}" textLength="{length}" lengthAdjust="spacing">{escape(line)}</text>'
-                    for y,length,line in zip((15,37),(233,340),bio))
-    files['assets/open-source.svg'] = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="44" viewBox="0 0 360 44">'
-        '<style>text{fill:#52687b}@media(prefers-color-scheme:dark){text{fill:#9bafc1}}</style>'
-        '<g font-family="Arial,Helvetica,sans-serif" font-size="14" text-anchor="middle">'
-        + lines + '</g></svg>\n')
-    image(f'<img src="./assets/open-source.svg" align="middle" alt="{escape(" ".join(bio))}">', join_previous=True)
+    blocks.append(
+        '🔧 I enjoy exploring **open-source projects** and helping others **fix bugs**. '
+        'Feel free to reach out if you need a hand. Every bug is an **opportunity to learn**!'
+    )
     image(stack_badges(files))
     card('stats-solo',panels.label(data),panels.draw,data)
     blocks.append('<p align="center"><img src="./assets/to-the-moon.svg" alt="TO THE MOON" width="200"></p>')

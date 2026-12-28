@@ -16,9 +16,10 @@
   <source media="(max-width: 840px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/visitor-day-sm.svg?v=sparkle2">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/visitor-night.svg?v=sparkle2">
   <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/visitor-day.svg?v=sparkle2" width="100%" align="middle" alt="Somewhere between code and the stars ✨ · @DunDunDunbb">
-</picture></a><br>
-<img src="./assets/open-source.svg" align="middle" alt="I love exploring open-source projects. Always happy to help fix bugs and learn along the way.">
+</picture></a>
 </p>
+
+🔧 I enjoy exploring **open-source projects** and helping others **fix bugs**. Feel free to reach out if you need a hand. Every bug is an **opportunity to learn**!
 
 <p align="center">
 <picture><source media="(max-width: 387px)" srcset="./assets/badge-javascript-xs.svg"><source media="(min-width: 1120px)" srcset="./assets/badge-javascript.svg"><img src="./assets/badge-javascript-sm.svg" alt="JavaScript" align="middle"></picture>
