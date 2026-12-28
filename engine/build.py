@@ -8,6 +8,8 @@ from tempfile import NamedTemporaryFile
 import hashlib
 import json
 import os
+import re
+import subprocess
 
 import facts
 import community_rank
@@ -15,6 +17,7 @@ import visual as v
 import panels
 
 GITHUB='https://github.com/'+facts.OWNER
+ROOT=Path(__file__).resolve().parents[1]
 # These are the only auto-generated file families. The animated artwork is never rewritten by CI.
 FAMILIES={'title','visitor','stats-solo'}
 MODES=[(True,True,'night-sm'),(False,True,'day-sm'),(True,False,'night'),(False,False,'day')]
@@ -142,7 +145,7 @@ def stack_badges(files):
         digest = hashlib.sha256(svg.encode('utf8')).hexdigest()[:20]
         path = f'assets/stack-{mode}-{digest}.svg'
         files[path] = svg
-        url = f'https://raw.githubusercontent.com/{facts.PROFILE}/main/{path}'
+        url = f'./{path}'
         if media:
             parts.append(f'  <source media="{media}" srcset="{url}">')
         else:
@@ -180,7 +183,52 @@ def badge_sheet(groups, layout, alt):
     return svg
 
 
-def display(data):
+def artwork_links(files, root, *, pin=False, check=False):
+    """Only change a family's immutable URLs when its rendered bytes change."""
+    manifest = root/'cdn.json'
+    versions = json.loads(manifest.read_bytes())
+    groups = {key: {p: body for p, body in files.items() if p.startswith(f'assets/{key}-')}
+              for key in (*sorted(FAMILIES), 'stack')}
+    # Git stores SVGs with LF. Binary artwork must match the repository exactly.
+    groups['drive'] = {p: (root/p).read_bytes() for p in ('assets/drive.gif', 'assets/drive.png')}
+    footer = 'assets/to-the-moon.svg'
+    groups['footer'] = {footer: (root/footer).read_bytes().replace(b'\r\n', b'\n')}
+    if set(versions) != set(groups):
+        raise ValueError('Unexpected CDN artwork families')
+
+    readme = files['README.md'].decode('utf8')
+    for key, group in groups.items():
+        digest = hashlib.sha256()
+        for path, body in sorted(group.items()):
+            digest.update(path.encode('utf8') + b'\0' + hashlib.sha256(body).digest())
+        version = versions[key]
+        revision = version['revision']
+        if not re.fullmatch('[0-9a-f]{40}', revision):
+            raise ValueError(f'Invalid CDN revision for {key}')
+        if digest.hexdigest() != version['sha256']:
+            if check:
+                raise ValueError(f'Unpinned {key} artwork. Commit the assets and run --pin.')
+            if not pin:
+                # A local preview can show new artwork before a commit exists.
+                # Never let --check accept these relative URLs for publication.
+                print(f'{key} changed. Using local preview URLs until --pin.')
+                continue
+            revision = subprocess.check_output(['git', 'rev-parse', '--verify', 'HEAD'],
+                                               cwd=root, text=True).strip()
+            for path, body in group.items():
+                if subprocess.check_output(['git', 'show', f'{revision}:{path}'], cwd=root) != body:
+                    raise ValueError(f'Commit the rendered artwork before pinning {path}')
+            versions[key] = {'revision': revision, 'sha256': digest.hexdigest()}
+        base = f'https://cdn.jsdelivr.net/gh/{facts.PROFILE}@{revision}/'
+        for path in group:
+            readme = readme.replace(f'"./{path}"', f'"{base}{path}"')
+    if (check or pin) and './assets/' in readme:
+        raise ValueError('Unversioned artwork in README')
+    files['README.md'] = readme.encode('utf8')
+    files['cdn.json'] = (json.dumps(versions, indent=2, sort_keys=True)+'\n').encode('utf8')
+
+
+def display(data, root=ROOT, *, pin=False, check=False):
     validate(data);files={};blocks=[]
     def image(html,link=None,join_previous=False):
         if link:html=f'<a href="{escape(link,quote=True)}">{html}</a>'
@@ -227,15 +275,6 @@ def display(data):
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
-        if key=='title':
-            # Immutable title artwork. Bump after publishing a new wordmark.
-            revision='666fc786eed151f34deddc7c7152debed0257dbd'
-            base=f'https://cdn.jsdelivr.net/gh/{facts.PROFILE}@{revision}/assets/'
-            picture=picture.replace('./assets/',base)
-        else:
-            base=f'https://raw.githubusercontent.com/{facts.PROFILE}/main/assets/'
-            version={'visitor':'sparkle2','stats-solo':'monthly01'}[key]
-            picture=picture.replace('./assets/',base).replace('.svg"', f'.svg?v={version}"')
         image(picture,link,join_previous)
 
     card('title',v.SIGNATURE,v.wordmark)
@@ -255,7 +294,9 @@ def display(data):
     blocks.append('<p align="center"><img src="./assets/to-the-moon.svg" alt="TO THE MOON" width="200"></p>')
     files['README.md']='\n\n'.join(blocks)+'\n'
     files['public.json']=json.dumps(data,ensure_ascii=False,indent=2)+'\n'
-    return {path:body.encode('utf8') for path,body in files.items()}
+    result={path:body.encode('utf8') for path,body in files.items()}
+    artwork_links(result, root, pin=pin, check=check)
+    return result
 
 
 def write_changed(path,content):
@@ -270,7 +311,7 @@ def write_changed(path,content):
     return True
 
 
-def build(root,refresh=False,check=False):
+def build(root,refresh=False,check=False,pin=False):
     root=Path(root).resolve();design=json.loads((root/'design.json').read_text(encoding='utf8'))
     if design['scheme']!='orbit':raise ValueError('Wrong design')
     folder=root/'assets'
@@ -281,7 +322,7 @@ def build(root,refresh=False,check=False):
             raise ValueError('Cover changed. Check the original art and rebuild the local scene manifest.')
     # Complete collection, validation and rendering before touching any files.
     data=facts.collect() if refresh else json.loads((root/'public.json').read_text(encoding='utf8'))
-    expected=display(data)
+    expected=display(data, root, pin=pin, check=check)
     for path in [root/k for k in expected]:
         if path.is_symlink() or path.resolve().parent not in (root,folder):raise ValueError('Unsafe output path')
     if check:
@@ -295,6 +336,7 @@ def build(root,refresh=False,check=False):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
+    p.add_argument('--root',type=Path,default=ROOT)
     modes=p.add_mutually_exclusive_group();modes.add_argument('--refresh',action='store_true');modes.add_argument('--check',action='store_true')
-    args=p.parse_args();build(args.root,args.refresh,args.check)
+    modes.add_argument('--pin',action='store_true',help='Pin changed artwork to the verified local HEAD before publication')
+    args=p.parse_args();build(args.root,args.refresh,args.check,args.pin)

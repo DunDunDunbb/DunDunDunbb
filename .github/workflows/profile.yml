@@ -32,30 +32,37 @@ jobs:
           PROFILE_TRAFFIC_TOKEN: ${{ secrets.PROFILE_TRAFFIC_TOKEN }}
         run: python3 -B engine/build.py --refresh
 
-      - name: Verify the generated files offline
-        run: python3 -B engine/build.py --check
-
-      - name: Commit only changed outputs
+      - name: Pin changed artwork and verify the complete update
         id: commit
         shell: bash
         run: |
           set -euo pipefail
+          before=$(git rev-parse HEAD)
+          commit_changes() {
+            if ! git diff --cached --quiet; then
+              git diff --cached --check
+              git -c user.name='github-actions[bot]' \
+                  -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                  commit -m "$1"
+            fi
+          }
+          # Give new artwork an immutable revision before the README refers to it.
+          # Both commits stay local until the final check passes and one push succeeds.
           git diff --cached --quiet
-          git add -- README.md public.json assets/{title,visitor,stats-solo}-{day,night,day-sm,night-sm}.svg
-          if [[ -f assets/stats-solo-still.svg ]]; then
-            git add -- assets/{title,visitor,stats-solo}-still{,-sm}.svg
-          fi
+          git add -- public.json assets/{title,visitor,stats-solo}-{day,night,day-sm,night-sm,still,still-sm}.svg
           git add -- assets/stats-solo-{mid,still-mid}.svg
           # Keep older sheets available for cached READMEs.
           git add -- assets/badge-*.svg assets/stack-{xs,sm,lg}-*.svg
-          if git diff --cached --quiet; then
+          commit_changes 'Refresh public profile data'
+          python3 -B engine/build.py --pin
+          python3 -B engine/build.py --check
+          git add -- README.md cdn.json
+          git diff --exit-code --quiet
+          commit_changes 'Pin updated profile images to their verified revision'
+          if [[ $(git rev-parse HEAD) == "$before" ]]; then
             echo 'No profile changes.'
             exit 0
           fi
-          git diff --cached --check
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m 'Refresh public profile data'
           echo 'changed=true' >> "$GITHUB_OUTPUT"
 
       - name: Publish the verified update

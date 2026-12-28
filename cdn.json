@@ -1,0 +1,26 @@
+{
+  "drive": {
+    "revision": "666fc786eed151f34deddc7c7152debed0257dbd",
+    "sha256": "a90960c122aeb32ee41b926a4238ab1a0f9c307c8197e3eeb9a05252211aaf28"
+  },
+  "footer": {
+    "revision": "666fc786eed151f34deddc7c7152debed0257dbd",
+    "sha256": "ae512a9f93d2bc0ba1d98dab362114b9e268b8b6323279b620f533c82a7e00ac"
+  },
+  "stack": {
+    "revision": "666fc786eed151f34deddc7c7152debed0257dbd",
+    "sha256": "6415aca73119e86aaca447a4bad501100447fb475a6f91e883bf302aa5dea7fa"
+  },
+  "stats-solo": {
+    "revision": "666fc786eed151f34deddc7c7152debed0257dbd",
+    "sha256": "6ba48e3b6b4c5958e73dd45b30b519579485a8c9cfa5795275adc22849f27bdb"
+  },
+  "title": {
+    "revision": "666fc786eed151f34deddc7c7152debed0257dbd",
+    "sha256": "a8b466d96c0ed05b15ec8bbdc4300331c220bddfa593a338f603118659925049"
+  },
+  "visitor": {
+    "revision": "666fc786eed151f34deddc7c7152debed0257dbd",
+    "sha256": "d55855f7b15e4da87f90c511e919d8e5692b6e7a4bab5a63ea21ab41fa4f8f0a"
+  }
+}
