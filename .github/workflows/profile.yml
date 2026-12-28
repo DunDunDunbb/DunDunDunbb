@@ -46,6 +46,8 @@ jobs:
             git add -- assets/{title,visitor,stats-solo}-still{,-sm}.svg
           fi
           git add -- assets/stats-solo-{mid,still-mid}.svg
+          # Keep older sheets available for cached READMEs.
+          git add -- assets/badge-*.svg assets/stack-{xs,sm,lg}-*.svg
           if git diff --cached --quiet; then
             echo 'No profile changes.'
             exit 0
