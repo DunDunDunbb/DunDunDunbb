@@ -45,7 +45,7 @@
   <source media="(max-width: 840px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day-sm.svg?v=monthly01">
   <source media="(max-width: 1119px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-mid.svg?v=monthly01">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-night.svg?v=monthly01">
-  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day.svg?v=monthly01" width="100%" align="middle" alt="GitHub Overview · Stars earned: 0, Forks: 0, Contributions · 12mo: 24, Public commits: 15, Lines changed: 2752, Pull requests: 1, Issues opened: 0, Repositories: 3. Monthly Contributions 2026.">
+  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/main/assets/stats-solo-day.svg?v=monthly01" width="100%" align="middle" alt="GitHub Overview · Stars earned: 0, Forks: 0, Contributions · 12mo: 28, Public commits: 18, Lines changed: 3625, Pull requests: 1, Issues opened: 0, Repositories: 3. Monthly Contributions 2026.">
 </picture>
 </p>
 
