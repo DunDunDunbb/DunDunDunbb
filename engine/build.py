@@ -15,7 +15,7 @@ import visual as v
 
 GITHUB='https://github.com/'+facts.OWNER
 # These are the only auto-generated file families. The animated artwork is never rewritten by CI.
-FAMILIES={'title','visitor','stats'}
+FAMILIES={'title','visitor','stats-solo'}
 MODES=[(True,True,'night-sm'),(False,True,'day-sm'),(True,False,'night'),(False,False,'day')]
 
 
@@ -108,13 +108,13 @@ def display(data):
         # theme is selected manually. Use width/motion here, theme inside SVG.
         sources=[]
         sizes=[(840,'-sm')]
-        if key=='stats':
+        if key=='stats-solo':
             sizes.append((1119,'-mid'))
             for motion,variant in [(True,'mid'),(False,'still-mid')]:
                 pair=mobile_pair(*(draw(v.Canvas(dark,True),*args,animated=motion,medium=True)
                                    for dark in (False,True)))
                 ET.fromstring(pair)
-                files[f'assets/stats-{variant}.svg']=pair
+                files[f'assets/{key}-{variant}.svg']=pair
         for width,suffix in sizes+[(None,'')]:
             media=f'(max-width: {width}px) and ' if width else ''
             sources.append(f'<source media="{media}(prefers-reduced-motion: reduce)" srcset="./assets/{key}-still{suffix}.svg">')
@@ -127,9 +127,9 @@ def display(data):
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
-        # Preserve the revision on the raw URL through GitHub image caching.
-        base=f'https://raw.githubusercontent.com/{facts.OWNER}/{facts.OWNER}/refs/heads/main/assets/'
-        version={'title':'hello2','visitor':'sparkle2','stats':'single1'}[key]
+        # Use distinct filenames for the single panel. A CDN can ignore query strings.
+        base=f'https://raw.githubusercontent.com/{facts.OWNER}/{facts.OWNER}/main/assets/'
+        version={'title':'hello2','visitor':'sparkle2','stats-solo':'single1'}[key]
         picture=picture.replace('./assets/',base).replace('.svg"', f'.svg?v={version}"')
         image(picture,link,join_previous)
 
@@ -140,7 +140,7 @@ def display(data):
 </picture>''',join_previous=True)
     card('visitor',v.intro_label(data),v.visitor,data,link=GITHUB,join_previous=True)
     image(stack_badges())
-    card('stats',v.overview_label(data),v.overview,data)
+    card('stats-solo',v.overview_label(data),v.overview,data)
     blocks.append('<p align="center"><sub>To the Moon 🌙</sub></p>')
     files['README.md']='\n\n'.join(blocks)+'\n'
     files['public.json']=json.dumps(data,ensure_ascii=False,indent=2)+'\n'
