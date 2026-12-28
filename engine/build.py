@@ -42,6 +42,8 @@ def mobile_pair(day,night):
     night_art=night.split('</style>',1)[1].split('</svg>')[0]
     night_art=night_art.replace('id="silver"','id="n-silver"').replace('id="halo"','id="n-halo"')
     night_art=night_art.replace('url(#silver)','url(#n-silver)').replace('url(#halo)','url(#n-halo)')
+    for name in ('cut','letters','gleam'):
+        night_art=night_art.replace(f'id="{name}"',f'id="n-{name}"').replace(f'#{name}',f'#n-{name}')
     return (prefix+'.moon{display:none}@media(prefers-color-scheme:dark){.road{display:none}.moon{display:inline}}</style>'
             +'<g class="road">'+day_art.split('</svg>')[0]+'</g><g class="moon">'+night_art+'</g></svg>\n')
 
@@ -64,6 +66,15 @@ def display(data):
             ET.fromstring(svg)
             files[f'assets/{key}-{mode}.svg']=svg
         stills=''
+        if key in ('title','visitor'):
+            for sm,suffix in [(False,''),(True,'-sm')]:
+                pair=mobile_pair(*(draw(v.Canvas(dark,sm),*args) for dark in (False,True)))
+                pair=pair.replace('</style>', '*{animation:none!important}</style>')
+                ET.fromstring(pair)
+                files[f'assets/{key}-still{suffix}.svg']=pair
+            stills=f"""
+  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="./assets/{key}-still-sm.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/{key}-still.svg">"""
         if key=='stats':
             for sm,suffix in [(False,''),(True,'-sm')]:
                 pair=mobile_pair(*(draw(v.Canvas(dark,sm),*args,animated=False) for dark in (False,True)))
@@ -78,8 +89,7 @@ def display(data):
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
-        if key=='stats':
-            picture=picture.replace('.svg"', '.svg?v=rank"')
+        picture=picture.replace('.svg"', '.svg?v=sky1"')
         image(picture,link,join_previous)
 
     card('title',v.SIGNATURE,v.wordmark)
@@ -87,7 +97,7 @@ def display(data):
   <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: reduce)" srcset="./assets/drive.png">
   <source media="(prefers-color-scheme: light)" srcset="./assets/drive.gif">
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/cover.png">
-  <img src="./assets/cover.svg" width="100%" align="middle" alt="David and Lucy on a desert drive in light mode or on the Moon in dark mode">
+  <img src="./assets/cover.svg?v=sky1" width="100%" align="middle" alt="David and Lucy on a desert drive in light mode or on the Moon in dark mode">
 </picture>''',join_previous=True)
     card('visitor',v.intro_label(data),v.visitor,data,link=GITHUB,join_previous=True)
     card('stats',v.overview_label(data),v.overview,data)

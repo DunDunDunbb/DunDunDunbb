@@ -8,7 +8,7 @@ from facts import OWNER
 import community_rank
 
 SIGNATURE='i_am_DunDunDun'
-INTRO=('between code and imagination,','i create a world of my own')
+INTRO='Somewhere between code and the stars'
 TYPE=json.loads(Path(__file__).with_name('signature.json').read_text(encoding='utf8'))
 SANS="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO="'SFMono-Regular',Consolas,'Liberation Mono',monospace"
@@ -88,6 +88,7 @@ def wordmark(c):
 <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
 </filter></defs>
 <g filter="url(#halo)"><g fill="url(#silver)" transform="translate({start:.4f} {baseline:.4f}) scale({scale:g} {-scale:g}) skewX(3.4)">''')
+    c.add('<g id="letters">')
     duration=2.16;stops=['0%{transform:translateX(0)}']
     for i,char in enumerate(SIGNATURE):
         path=TYPE['paths'][char]
@@ -95,17 +96,27 @@ def wordmark(c):
         c.add(f'<path d="{path}" transform="translate({positions[i]} 0)" style="animation:show .02s linear calc(var(--phase) + {delay:.3f}s) backwards"/>')
         stops.append(f'{100*(delay+.01)/duration:.6f}%{{transform:translateX({positions[i+1]*scale:.4f}px)}}')
     stops.append(f'100%{{transform:translateX({distance:.4f}px)}}')
+    c.add('</g>')
     c.css.append('@keyframes type{'+''.join(stops)+'}')
     c.add(f'</g></g><g transform="translate({start:.4f} {baseline:.4f})">')
     c.add(f'<g style="animation:type {duration}s steps(1,end) var(--phase) both" transform="translate({distance:.4f} 0)">')
     c.rect(1,-.73*em,1.45 if c.mobile else 1.8,.83*em,0,c.ice,
            f'style="animation:show .02s linear calc(var(--phase) + .23s) backwards,blink 1.12s steps(1,end) calc(var(--phase) + {duration}s) infinite"')
     c.add('</g></g>')
+    shine='#ffffff' if c.dark else '#1595b6'
+    c.css.append(f'@keyframes gleam{{from{{transform:translateX({start-100}px)}}to{{transform:translateX({start+distance+10}px)}}}}'
+                 '.glint{opacity:0;animation:gleam .95s ease-in-out 2.32s,flash .95s linear 2.32s}'
+                 '@keyframes flash{0%,100%{opacity:0}20%,80%{opacity:1}}')
+    c.add(f'<defs><linearGradient id="gleam"><stop stop-color="{shine}" stop-opacity="0"/>'
+          f'<stop offset=".5" stop-color="{shine}"/><stop offset="1" stop-color="{shine}" stop-opacity="0"/></linearGradient>'
+          f'<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="{c.w}" height="{h}">'
+          f'<use href="#letters" fill="white" transform="translate({start:.4f} {baseline:.4f}) scale({scale:g} {-scale:g}) skewX(3.4)"/></mask></defs>'
+          f'<g mask="url(#cut)"><rect class="glint" width="90" height="{h}" fill="url(#gleam)"/></g>')
     return c.finish(h,SIGNATURE)
 
 
 def intro_label(data):
-    text=' '.join(INTRO)+' · @'+OWNER
+    text=INTRO+' · @'+OWNER
     count=data['repo_visitors_14d']
     if count is not None:
         text+=f' · Unique repository visitors over 14 days · {count:,}'
@@ -113,15 +124,21 @@ def intro_label(data):
 
 
 def visitor(c,data):
-    """Two fixed subtitle lines and one centered byline, with optional measured traffic."""
+    """Center a single-line tagline above the byline at both widths."""
     m,mid=c.mobile,c.w/2
     count=data['repo_visitors_14d']
     tint='#b9d0df' if c.dark else '#3e596f'
-    y=73 if m else 82
+    y=49 if m else 55
     height=y+(10 if m else 13)
-    for i,line in enumerate(INTRO):
-        c.txt(mid, (21 if m else 25)+i*(24 if m else 27), line,
-              16.8 if m else 18.8, tint, 300, 'middle', .69 if m else 1.02)
+    c.css.append('@keyframes appear{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}'
+                 '.intro{animation:appear .95s ease-out both}'
+                 '@keyframes shimmer{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:0 0 7px #66bcffcc}}'
+                 '.stars{animation:shimmer 4.2s ease-in-out infinite}')
+    c.add('<g class="intro">')
+    c.txt(mid,21 if m else 25,INTRO,17.4 if m else 18.8,tint,300,'middle',.45 if m else 1.02)
+    accent='#d1efff' if c.dark else '#006f86'
+    c.svg[-1]=c.svg[-1].replace('stars</text>',f'<tspan class="stars" fill="{accent}" font-weight="500">stars</tspan></text>')
+    c.add('</g>')
     size=13.3 if m else 14
     if count is None:
         c.txt(mid,y,'@'+OWNER,size,c.muted,400,'middle',.34)
@@ -171,8 +188,8 @@ def overview(c, data, *, animated=True):
     rx,ry=(0,h+gap) if m else (left+gap,0)
     pad=20 if m else 24
     if c.dark:
-        bg,edge,track='#0d2239','#294861','#243e58'
-        heading,ink,sub,number='#a9dcff','#dceafa','#9ebbd0','#f1f7ff'
+        bg,edge,track='#111c29','#2c3c4e','#26384a'
+        heading,ink,sub,number='#b8dfff','#dce6f0','#a6b9c9','#f1f7ff'
         blue,lilac,mint,amber='#7dceff','#baa6ff','#76e2cc','#ffcca2'
         bars=(blue,lilac,mint,'#f1b2d6')
     else:
@@ -196,7 +213,6 @@ def overview(c, data, *, animated=True):
         c.rect(x+.5,y+.5,width-1,h-1,6,bg,f'stroke="{edge}" stroke-width="1"')
         c.txt(x+pad,y+33,name,20 if m else 21,heading,600,space=-.35,mono=True)
         c.line(x+pad,y+48.5,x+width-pad,y+48.5,edge)
-        c.line(x+pad,y+48.5,x+pad+24,y+48.5,blue,2)
     column=203 if m else 249
     mid=143 if m else 147
     cy=125 if m else 128
