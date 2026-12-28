@@ -51,17 +51,29 @@ def mobile_pair(day,night):
             +'<g class="road">'+day_art.split('</svg>')[0]+'</g><g class="moon">'+night_art+'</g></svg>\n')
 
 
-# Each badge is an independent image. Spaces supply ordinary line breaks.
-# Label widths and marks come from the flat-square Shields.io badges (Simple Icons).
-# PowerShell uses the outline and prompt from github.com/PowerShell/PowerShell/blob/master/assets/ps_black_64.svg.
-# Label widths measured at 10px Arial, excluding the icon and padding.
+# Independent SVGs with their own transparent gutters, adjacent inline images
+# wrap naturally without font-dependent spaces. Icons from Simple Icons,
+# except PowerShell (PowerShell/PowerShell, assets/ps_black_64.svg).
+# Label, slug, palette, horizontal inset in the source icon, Arial advances at 10/11/14px.
 STACK = (
-    ('JavaScript','javascript','ice',48), ('Python','python','blue',33),
-    ('Go','go','blue',14), ('Luau','luau','blue',24), ('CSS','css','purple',21),
-    ('Node.js','nodedotjs','ice',35), ('HTML5','html5','purple',33),
-    ('SQLite','sqlite','ice',32), ('PostgreSQL','postgresql','ice',57),
-    ('Linux','linux','blue',25), ('PowerShell','powershell','blue',52),
-    ('Git','git','purple',13), ('GitHub Actions','githubactions','purple',70),
+    ('JavaScript', 'javascript', 'ice', 0.0, (47, 51, 65)),
+    ('Python', 'python', 'blue', 0.131, (31, 34, 44)),
+    ('Go', 'go', 'blue', -0.0, (13, 15, 19)),
+    ('Luau', 'luau', 'blue', 0.0, (22, 24, 31)),
+    ('Bash', 'gnubash', 'ice', 1.5, (23, 25, 32)),
+    ('PowerShell', 'powershell', 'blue', 0.0, (51, 56, 71)),
+    ('Markdown', 'markdown', 'blue', 0.0, (46, 51, 65)),
+    ('Node.js', 'nodedotjs', 'ice', 1.358, (34, 37, 47)),
+    ('HTML5', 'html5', 'purple', 1.5, (33, 36, 46)),
+    ('CSS', 'css', 'purple', 0.0, (21, 23, 29)),
+    ('SQLite', 'sqlite', 'ice', 1.27, (31, 34, 43)),
+    ('PostgreSQL', 'postgresql', 'ice', 0.415, (54, 60, 76)),
+    ('GitHub Actions', 'githubactions', 'purple', 0.0, (67, 73, 93)),
+    ('Git', 'git', 'purple', -0.001, (13, 14, 18)),
+    ('Linux', 'linux', 'blue', 2.114, (24, 26, 33)),
+    ('Docker', 'docker', 'ice', 0.0, (32, 35, 44)),
+    ('Caddy', 'caddy', 'blue', 0.0, (29, 32, 40)),
+    ('Blender', 'blender', 'purple', 0.0, (34, 38, 48)),
 )
 BADGE_PALETTE = {
     'ice':    (('164563', 'A3E4FF'), ('D9F2FF', '08618D')),
@@ -74,25 +86,30 @@ def stack_badges(files):
     icons=json.loads(Path(__file__).with_name('stack-icons.json').read_text(encoding='utf8'))
     badges=[]
     # Native dimensions for each size. The last image also works without picture support.
-    sizes=[('xs','max-width: 387px',10,10,2,1,19),
-           ('','min-width: 1120px',14,18,8,5,26), ('sm',None,12,13,4,3,22)]
-    for label,slug,tone,metric in STACK:
+    sizes=[('xs','max-width: 387px',10,11,3,2,22,0),
+           ('','min-width: 1120px',14,18,8,5,26,2),
+           ('sm',None,11,13,4,3,23,1)]
+    for label,slug,tone,inset,advances in STACK:
         dark,light=BADGE_PALETTE[tone]
         parts=['<picture>']
-        for mode,limit,font,icon,pad,gap,height in sizes:
-            left=pad+icon+gap
-            width=left+round(metric*font/10)+pad
+        for mode,limit,font,icon,pad,gap,height,index in sizes:
             ps=slug=='powershell'
-            y=(height-icon*(.75 if ps else 1))/2
             scale=icon/(60 if ps else 24)
-            svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-                 f'viewBox="0 0 {width} {height}" role="img"><title>{escape(label)}</title>'
+            mark_width=round(icon-2*max(0,inset)*scale)
+            left=pad+mark_width+gap
+            width=left+advances[index]+pad
+            x=pad+(mark_width-icon)/2
+            y=(height-icon*(.75 if ps else 1))/2
+            # GitHub adds line-box space around middle-aligned images.
+            outer_w,outer_h=width+5,(22,24,30)[index]
+            svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{outer_w}" height="{outer_h}" '
+                 f'viewBox="0 0 {outer_w} {outer_h}" role="img"><title>{escape(label)}</title>'
                  f'<style>@media(prefers-color-scheme:dark){{rect{{fill:#{dark[0]}}}path{{fill:#{dark[1]}}}text{{fill:white}}}}</style>'
-                 f'<rect width="{width}" height="{height}" fill="#{light[0]}"/>'
-                 f'<path fill="#{light[1]}" transform="translate({pad} {y:g}) scale({scale:.7f})" '
+                 f'<g transform="translate(2 {(outer_h-height)//2})"><rect width="{width}" height="{height}" fill="#{light[0]}"/>'
+                 f'<path fill="#{light[1]}" transform="translate({x:g} {y:g}) scale({scale:.7f})" '
                  f'fill-rule="evenodd" d="{icons[slug]}"/>'
                  f'<text font-family="Arial,Helvetica,sans-serif" font-size="{font}" fill="#263954" '
-                 f'x="{left}" y="{height/2+font*.35:g}">{escape(label)}</text></svg>\n')
+                 f'x="{left}" y="{height/2+font*.35:g}">{escape(label)}</text></g></svg>\n')
             ET.fromstring(svg)
             name=f'assets/badge-{slug}'+(f'-{mode}' if mode else '')+'.svg'
             files[name]=svg
@@ -101,7 +118,7 @@ def stack_badges(files):
             else:
                 parts.append(f'<img src="./{name}" alt="{escape(label)}" align="middle">')
         badges.append(''.join(parts)+'</picture>')
-    return '\n'.join(badges)
+    return ''.join(badges)
 
 
 def display(data):
