@@ -51,8 +51,7 @@ def mobile_pair(day,night):
             +'<g class="road">'+day_art.split('</svg>')[0]+'</g><g class="moon">'+night_art+'</g></svg>\n')
 
 
-# Independent SVGs with their own transparent gutters, adjacent inline images
-# wrap naturally without font-dependent spaces. Icons from Simple Icons,
+# Retain standalone artwork alongside the responsive sheets. Icons from Simple Icons,
 # except PowerShell (PowerShell/PowerShell, assets/ps_black_64.svg).
 # Label, slug, palette, horizontal inset in the source icon, Arial advances at 10/11/14px.
 STACK = (
@@ -95,15 +94,11 @@ BADGE_PALETTE = {
 
 def stack_badges(files):
     icons=json.loads(Path(__file__).with_name('stack-icons.json').read_text(encoding='utf8'))
-    badges=[]
-    # Native dimensions for each size. The last image also works without picture support.
-    sizes=[('xs','max-width: 387px',10,11,3,2,22,0),
-           ('','min-width: 1120px',14,18,8,5,26,2),
-           ('sm',None,11,13,4,3,23,1)]
+    groups={'xs':[], 'sm':[], 'lg':[]}
+    sizes=[('xs',10,11,3,2,22,0), ('lg',14,18,8,5,26,2), ('sm',11,13,4,3,23,1)]
     for label,slug,tone,inset,advances in STACK:
         dark,light=BADGE_PALETTE[tone]
-        parts=['<picture>']
-        for mode,limit,font,icon,pad,gap,height,index in sizes:
+        for mode,font,icon,pad,gap,height,index in sizes:
             ps=slug=='powershell'
             scale=icon/(60 if ps else 24)
             mark_width=round(icon-2*max(0,inset)*scale)
@@ -122,17 +117,67 @@ def stack_badges(files):
                  f'<text font-family="Arial,Helvetica,sans-serif" font-size="{font}" fill="#FAFBFF" '
                  f'x="{left}" y="{height/2+font*.35:g}">{escape(label)}</text></g></svg>\n')
             ET.fromstring(svg)
-            name=f'assets/badge-{slug}'+(f'-{mode}' if mode else '')+'.svg'
+            name=f'assets/badge-{slug}'+(f'-{mode}' if mode!='lg' else '')+'.svg'
             files[name]=svg
-            # Cache each badge size separately when its artwork changes.
-            version = hashlib.sha256(svg.encode('utf8')).hexdigest()[:12]
-            url = f'https://raw.githubusercontent.com/{facts.PROFILE}/main/{name}?v={version}'
-            if limit:
-                parts.append(f'<source media="({limit})" srcset="{url}">')
-            else:
-                parts.append(f'<img src="{url}" alt="{escape(label)}" align="middle">')
-        badges.append(''.join(parts)+'</picture>')
-    return ''.join(badges)
+            # Only inline the artwork, never the standalone SVG's global styles.
+            group = svg[svg.index('<g '):svg.index('</svg>')]
+            groups[mode].append((outer_w, outer_h, height, tone, group))
+
+    alt = escape(', '.join(row[0] for row in STACK), quote=True)
+    parts = ['<picture>']
+    # First match wins. The sidebar reduces available space at 768 and 1012.
+    variants = (
+        ('lg', (9,9), '(min-width: 1248px)'),
+        ('lg', (6,6,6), '(min-width: 1120px)'),
+        ('sm', (9,9), '(min-width: 1027px), (min-width: 963px) and (max-width: 1011px), (min-width: 675px) and (max-width: 767px)'),
+        ('sm', (6,6,6), '(min-width: 781px), (min-width: 493px) and (max-width: 767px)'),
+        ('sm', (5,5,4,4), '(min-width: 427px)'),
+        ('sm', (5,4,4,5), '(min-width: 388px)'),
+        ('xs', (5,4,4,5), '(min-width: 355px)'),
+        ('xs', (3,3,3,3,3,3), '(max-width: 294px)'),
+        ('xs', (4,3,4,3,4), None),  # compact fallback without picture support
+    )
+    for mode, layout, media in variants:
+        svg = badge_sheet(groups[mode], layout, alt)
+        digest = hashlib.sha256(svg.encode('utf8')).hexdigest()[:20]
+        path = f'assets/stack-{mode}-{digest}.svg'
+        files[path] = svg
+        url = f'https://raw.githubusercontent.com/{facts.PROFILE}/main/{path}'
+        if media:
+            parts.append(f'  <source media="{media}" srcset="{url}">')
+        else:
+            parts.append(f'  <img src="{url}" align="middle" alt="{alt}">')
+    return '\n'.join(parts + ['</picture>'])
+
+
+def badge_sheet(groups, layout, alt):
+    """Center rows at native dimensions. Only translate the original groups."""
+    if sum(layout) != len(groups) or min(layout) < 1:
+        raise ValueError('Incomplete badge layout')
+    rows = []
+    start = 0
+    for count in layout:
+        row = groups[start:start+count]
+        rows.append((sum(item[0] for item in row), row))
+        start += count
+    width = max(w for w, _ in rows)
+    _, outer_h, face_h, _, _ = groups[0]
+    step = face_h + 5
+    height = outer_h + (len(rows)-1)*step
+    art = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+           f'viewBox="0 0 {width} {height}" role="img"><title>{alt}</title>',
+           '<style>@media(prefers-color-scheme:dark){']
+    for tone, ((bg, icon), _) in BADGE_PALETTE.items():
+        art.append(f'.{tone} rect{{fill:#{bg}}}.{tone} path{{fill:#{icon}}}')
+    art.append('text{fill:#F5F8FC}}</style>')
+    for n, (row_width, row) in enumerate(rows):
+        x = (width-row_width)//2
+        for advance, _, _, tone, group in row:
+            art.append(f'<g class="{tone}" transform="translate({x} {n*step})">{group}</g>')
+            x += advance
+    svg = '\n'.join(art+['</svg>', ''])
+    ET.fromstring(svg)
+    return svg
 
 
 def display(data):
