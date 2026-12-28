@@ -89,8 +89,12 @@ def display(data):
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
-        version='sparkle1' if key=='visitor' else 'sky1'
-        picture=picture.replace('.svg"', f'.svg?v={version}"')
+        if key=='visitor':
+            # Keep the version on raw requests instead of losing it in a GitHub redirect.
+            base=f'https://raw.githubusercontent.com/{facts.OWNER}/{facts.OWNER}/refs/heads/main/assets/'
+            picture=picture.replace('./assets/',base).replace('.svg"', '.svg?v=sparkle1"')
+        else:
+            picture=picture.replace('.svg"', '.svg?v=sky1"')
         image(picture,link,join_previous)
 
     card('title',v.SIGNATURE,v.wordmark)

@@ -14,12 +14,12 @@
   <img src="./assets/cover.svg?v=sky1" width="100%" align="middle" alt="David and Lucy on a desert drive in light mode or on the Moon in dark mode">
 </picture><br>
 <a href="https://github.com/DunDunDunbb"><picture>
-  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="./assets/visitor-still-sm.svg?v=sparkle1">
-  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/visitor-still.svg?v=sparkle1">
-  <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="./assets/visitor-night-sm.svg?v=sparkle1">
-  <source media="(max-width: 840px)" srcset="./assets/visitor-day-sm.svg?v=sparkle1">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/visitor-night.svg?v=sparkle1">
-  <img src="./assets/visitor-day.svg?v=sparkle1" width="100%" align="middle" alt="Somewhere between code and the stars ✨ · @DunDunDunbb">
+  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/refs/heads/main/assets/visitor-still-sm.svg?v=sparkle1">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/refs/heads/main/assets/visitor-still.svg?v=sparkle1">
+  <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/refs/heads/main/assets/visitor-night-sm.svg?v=sparkle1">
+  <source media="(max-width: 840px)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/refs/heads/main/assets/visitor-day-sm.svg?v=sparkle1">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/refs/heads/main/assets/visitor-night.svg?v=sparkle1">
+  <img src="https://raw.githubusercontent.com/DunDunDunbb/DunDunDunbb/refs/heads/main/assets/visitor-day.svg?v=sparkle1" width="100%" align="middle" alt="Somewhere between code and the stars ✨ · @DunDunDunbb">
 </picture></a>
 </p>
 
