@@ -46,17 +46,18 @@ def mobile_pair(day,night):
             +'<g class="road">'+day_art.split('</svg>')[0]+'</g><g class="moon">'+night_art+'</g></svg>\n')
 
 
-# Individual pictures keep each logo attached to its label and wrap at spaces.
+# Keep two rows at every width, independent of GitHub's text wrapping.
+# Label widths and marks come from the flat-square Shields.io badges (Simple Icons).
+# PowerShell uses the outline and prompt from github.com/PowerShell/PowerShell/blob/master/assets/ps_black_64.svg.
 STACK = (
-    ('JavaScript', 'javascript', 'ice'),
-    ('Node.js', 'nodedotjs', 'ice'),
-    ('Python', 'python', 'blue'),
-    ('SQLite', 'sqlite', 'blue'),
-    ('HTML5', 'html5', 'blue'),
-    ('CSS', 'css', 'blue'),
-    ('GitHub Actions', 'githubactions', 'purple'),
-    ('Git', 'git', 'purple'),
+    (('JavaScript','javascript','ice',57), ('Node.js','nodedotjs','ice',41),
+     ('Python','python','blue',39), ('Go','go','blue',15), ('Luau','luau','blue',27),
+     ('HTML5','html5','purple',37), ('CSS','css','purple',23)),
+    (('SQLite','sqlite','ice',37), ('PostgreSQL','postgresql','ice',63),
+     ('Linux','linux','blue',29), ('PowerShell','powershell','blue',61),
+     ('Git','git','purple',15), ('GitHub Actions','githubactions','purple',81)),
 )
+STACK_LABEL=', '.join(label for row in STACK for label,*_ in row)
 BADGE_PALETTE = {
     'ice':    (('164563', 'A3E4FF'), ('D9F2FF', '08618D')),
     'blue':   (('20355B', 'A6CFFF'), ('DFEAFE', '1C518D')),
@@ -64,20 +65,39 @@ BADGE_PALETTE = {
 }
 
 
-def stack_badges():
-    from urllib.parse import quote
-    badges = []
-    for label, slug, color in STACK:
-        urls = [
-            f'https://img.shields.io/badge/{quote(label)}-{bg}?style=flat-square'
-            f'&amp;logo={slug}&amp;logoColor={fg}'
-            for bg, fg in BADGE_PALETTE[color]
-        ]
-        badges.append(
-            f'<picture><source media="(prefers-color-scheme: dark)" srcset="{urls[0]}">'
-            f'<img src="{urls[1]}" alt="{escape(label)}" height="20" align="middle"></picture>'
-        )
-    return '\n'.join(badges)
+def stack_svg(compact):
+    icons=json.loads(Path(__file__).with_name('stack-icons.json').read_text(encoding='utf8'))
+    pad,mark,gutter,space,height,gap=(3,11,2,3,20,4) if compact else (5,14,4,5,20,6)
+    def width(text):
+        return round(text*.78) if compact else text
+    inset=pad+mark+gutter
+    lengths=[sum(inset+width(t)+pad for *_,t in row)+(len(row)-1)*space for row in STACK]
+    w=max(lengths);h=height*2+gap
+    themes=[]
+    for index,color in [(1,'#263954'),(0,'#ffffff')]:
+        css=f'text{{fill:{color}}}'
+        for name,pair in BADGE_PALETTE.items():
+            bg,fg=pair[index]
+            css+=f'.{name} rect{{fill:#{bg}}}.{name} path{{fill:#{fg}}}'
+        themes.append(css)
+    art=[f'<svg xmlns="http://www.w3.org/2000/svg" role="img" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
+         f'<title>{escape(STACK_LABEL)}</title>',
+         '<style>text{font:'+('12' if compact else '11')+'px Verdana,Geneva,DejaVu Sans,sans-serif;text-rendering:geometricPrecision}'
+         +themes[0]+'@media(prefers-color-scheme:dark){'+themes[1]+'}</style>']
+    for line,row in enumerate(STACK):
+        x=(w-lengths[line])/2
+        for label,slug,tone,text in row:
+            tw=width(text)
+            size=inset+tw+pad
+            ps=slug=='powershell'
+            y=(height-mark*(.75 if ps else 1))/2
+            scale=mark/(60 if ps else 24)
+            art.append(f'<g class="{tone}" transform="translate({x:g} {line*(height+gap)})">'
+                       f'<rect width="{size}" height="{height}"/>'
+                       f'<path transform="translate({pad} {y:g}) scale({scale:.7f})" fill-rule="evenodd" d="{icons[slug]}"/>'
+                       f'<text x="{inset}" y="14" textLength="{tw}" lengthAdjust="spacingAndGlyphs">{escape(label)}</text></g>')
+            x+=size+space
+    return '\n'.join(art+['</svg>',''])
 
 
 def display(data):
@@ -139,7 +159,14 @@ def display(data):
   <img src="./assets/drive.gif" width="100%" align="middle" alt="David and Lucy on a desert drive">
 </picture>''',join_previous=True)
     card('visitor',v.intro_label(data),v.visitor,data,link=GITHUB,join_previous=True)
-    image(stack_badges())
+    for compact,suffix in [(False,''),(True,'-sm')]:
+        svg=stack_svg(compact)
+        ET.fromstring(svg)
+        files[f'assets/stack{suffix}.svg']=svg
+    image(f'''<picture>
+  <source media="(max-width: 560px)" srcset="./assets/stack-sm.svg">
+  <img src="./assets/stack.svg" align="middle" alt="{escape(STACK_LABEL,quote=True)}">
+</picture>''')
     card('stats-solo',v.overview_label(data),v.overview,data)
     blocks.append('<p align="center"><sub>To the Moon 🌙</sub></p>')
     files['README.md']='\n\n'.join(blocks)+'\n'

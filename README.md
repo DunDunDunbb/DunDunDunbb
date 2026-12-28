@@ -20,14 +20,10 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/JavaScript-164563?style=flat-square&amp;logo=javascript&amp;logoColor=A3E4FF"><img src="https://img.shields.io/badge/JavaScript-D9F2FF?style=flat-square&amp;logo=javascript&amp;logoColor=08618D" alt="JavaScript" height="20" align="middle"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Node.js-164563?style=flat-square&amp;logo=nodedotjs&amp;logoColor=A3E4FF"><img src="https://img.shields.io/badge/Node.js-D9F2FF?style=flat-square&amp;logo=nodedotjs&amp;logoColor=08618D" alt="Node.js" height="20" align="middle"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Python-20355B?style=flat-square&amp;logo=python&amp;logoColor=A6CFFF"><img src="https://img.shields.io/badge/Python-DFEAFE?style=flat-square&amp;logo=python&amp;logoColor=1C518D" alt="Python" height="20" align="middle"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/SQLite-20355B?style=flat-square&amp;logo=sqlite&amp;logoColor=A6CFFF"><img src="https://img.shields.io/badge/SQLite-DFEAFE?style=flat-square&amp;logo=sqlite&amp;logoColor=1C518D" alt="SQLite" height="20" align="middle"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/HTML5-20355B?style=flat-square&amp;logo=html5&amp;logoColor=A6CFFF"><img src="https://img.shields.io/badge/HTML5-DFEAFE?style=flat-square&amp;logo=html5&amp;logoColor=1C518D" alt="HTML5" height="20" align="middle"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/CSS-20355B?style=flat-square&amp;logo=css&amp;logoColor=A6CFFF"><img src="https://img.shields.io/badge/CSS-DFEAFE?style=flat-square&amp;logo=css&amp;logoColor=1C518D" alt="CSS" height="20" align="middle"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/GitHub%20Actions-40366A?style=flat-square&amp;logo=githubactions&amp;logoColor=D9CCFF"><img src="https://img.shields.io/badge/GitHub%20Actions-EBE5FF?style=flat-square&amp;logo=githubactions&amp;logoColor=5D40A5" alt="GitHub Actions" height="20" align="middle"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Git-40366A?style=flat-square&amp;logo=git&amp;logoColor=D9CCFF"><img src="https://img.shields.io/badge/Git-EBE5FF?style=flat-square&amp;logo=git&amp;logoColor=5D40A5" alt="Git" height="20" align="middle"></picture>
+<picture>
+  <source media="(max-width: 560px)" srcset="./assets/stack-sm.svg">
+  <img src="./assets/stack.svg" align="middle" alt="JavaScript, Node.js, Python, Go, Luau, HTML5, CSS, SQLite, PostgreSQL, Linux, PowerShell, Git, GitHub Actions">
+</picture>
 </p>
 
 <p align="center">
