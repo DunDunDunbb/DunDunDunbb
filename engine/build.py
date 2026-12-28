@@ -1,4 +1,4 @@
-"""Rebuild the road and moon profile. Offline verification never writes files."""
+"""Rebuild the road profile. Offline verification never writes files."""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -42,10 +42,42 @@ def mobile_pair(day,night):
     night_art=night.split('</style>',1)[1].split('</svg>')[0]
     night_art=night_art.replace('id="silver"','id="n-silver"').replace('id="halo"','id="n-halo"')
     night_art=night_art.replace('url(#silver)','url(#n-silver)').replace('url(#halo)','url(#n-halo)')
-    for name in ('cut','letters','gleam'):
-        night_art=night_art.replace(f'id="{name}"',f'id="n-{name}"').replace(f'#{name}',f'#n-{name}')
     return (prefix+'.moon{display:none}@media(prefers-color-scheme:dark){.road{display:none}.moon{display:inline}}</style>'
             +'<g class="road">'+day_art.split('</svg>')[0]+'</g><g class="moon">'+night_art+'</g></svg>\n')
+
+
+# Individual pictures keep each logo attached to its label and wrap at spaces.
+STACK = (
+    ('JavaScript', 'javascript', 'ice'),
+    ('Node.js', 'nodedotjs', 'ice'),
+    ('Python', 'python', 'blue'),
+    ('SQLite', 'sqlite', 'blue'),
+    ('HTML5', 'html5', 'blue'),
+    ('CSS', 'css', 'blue'),
+    ('GitHub Actions', 'githubactions', 'purple'),
+    ('Git', 'git', 'purple'),
+)
+BADGE_PALETTE = {
+    'ice':    (('164563', 'A3E4FF'), ('D9F2FF', '08618D')),
+    'blue':   (('20355B', 'A6CFFF'), ('DFEAFE', '1C518D')),
+    'purple': (('40366A', 'D9CCFF'), ('EBE5FF', '5D40A5')),
+}
+
+
+def stack_badges():
+    from urllib.parse import quote
+    badges = []
+    for label, slug, color in STACK:
+        urls = [
+            f'https://img.shields.io/badge/{quote(label)}-{bg}?style=flat-square'
+            f'&amp;logo={slug}&amp;logoColor={fg}'
+            for bg, fg in BADGE_PALETTE[color]
+        ]
+        badges.append(
+            f'<picture><source media="(prefers-color-scheme: dark)" srcset="{urls[0]}">'
+            f'<img src="{urls[1]}" alt="{escape(label)}" height="20" align="middle"></picture>'
+        )
+    return '\n'.join(badges)
 
 
 def display(data):
@@ -61,51 +93,53 @@ def display(data):
         if key not in FAMILIES:raise ValueError('Unregistered asset family')
         for dark,sm,mode in MODES:
             svg=draw(v.Canvas(dark,sm),*args)
-            if key=='stats' and mode=='day-sm':
-                svg=mobile_pair(svg,files['assets/stats-night-sm.svg'])
+            if mode=='day-sm':
+                svg=mobile_pair(svg,files[f'assets/{key}-night-sm.svg'])
             ET.fromstring(svg)
             files[f'assets/{key}-{mode}.svg']=svg
-        stills=''
-        if key in ('title','visitor'):
-            for sm,suffix in [(False,''),(True,'-sm')]:
-                pair=mobile_pair(*(draw(v.Canvas(dark,sm),*args) for dark in (False,True)))
+        for sm,suffix in [(False,''),(True,'-sm')]:
+            options={} if key=='visitor' else {'animated':False}
+            pair=mobile_pair(*(draw(v.Canvas(dark,sm),*args,**options) for dark in (False,True)))
+            if key=='visitor':
                 pair=pair.replace('</style>', '*{animation:none!important}</style>')
-                ET.fromstring(pair)
-                files[f'assets/{key}-still{suffix}.svg']=pair
-            stills=f"""
-  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="./assets/{key}-still-sm.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/{key}-still.svg">"""
+            ET.fromstring(pair)
+            files[f'assets/{key}-still{suffix}.svg']=pair
+        # GitHub can simplify queries containing prefers-color-scheme when a
+        # theme is selected manually. Use width/motion here, theme inside SVG.
+        sources=[]
+        sizes=[(840,'-sm')]
         if key=='stats':
-            for sm,suffix in [(False,''),(True,'-sm')]:
-                pair=mobile_pair(*(draw(v.Canvas(dark,sm),*args,animated=False) for dark in (False,True)))
+            sizes.append((1119,'-mid'))
+            for motion,variant in [(True,'mid'),(False,'still-mid')]:
+                pair=mobile_pair(*(draw(v.Canvas(dark,True),*args,animated=motion,medium=True)
+                                   for dark in (False,True)))
                 ET.fromstring(pair)
-                files[f'assets/stats-still{suffix}.svg']=pair
-            stills="""
-  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="./assets/stats-still-sm.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/stats-still.svg">"""
-        picture=f'''<picture>{stills}
-  <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="./assets/{key}-night-sm.svg">
-  <source media="(max-width: 840px)" srcset="./assets/{key}-day-sm.svg">
+                files[f'assets/stats-{variant}.svg']=pair
+        for width,suffix in sizes+[(None,'')]:
+            media=f'(max-width: {width}px) and ' if width else ''
+            sources.append(f'<source media="{media}(prefers-reduced-motion: reduce)" srcset="./assets/{key}-still{suffix}.svg">')
+        for width,suffix in sizes:
+            variant='day-sm' if suffix=='-sm' else 'mid'
+            sources.append(f'<source media="(max-width: {width}px)" srcset="./assets/{key}-{variant}.svg">')
+        responsive='\n  '.join(sources)
+        picture=f'''<picture>
+  {responsive}
   <source media="(prefers-color-scheme: dark)" srcset="./assets/{key}-night.svg">
   <img src="./assets/{key}-day.svg" width="100%" align="middle" alt="{escape(alt,quote=True)}">
 </picture>'''
-        if key in ('visitor','stats'):
-            # Keep the version on raw requests instead of losing it in a GitHub redirect.
-            base=f'https://raw.githubusercontent.com/{facts.OWNER}/{facts.OWNER}/refs/heads/main/assets/'
-            version='sparkle1' if key=='visitor' else 'compact1'
-            picture=picture.replace('./assets/',base).replace('.svg"', f'.svg?v={version}"')
-        else:
-            picture=picture.replace('.svg"', '.svg?v=sky1"')
+        # Preserve the revision on the raw URL through GitHub image caching.
+        base=f'https://raw.githubusercontent.com/{facts.OWNER}/{facts.OWNER}/refs/heads/main/assets/'
+        version={'title':'hello2','visitor':'sparkle2','stats':'single1'}[key]
+        picture=picture.replace('./assets/',base).replace('.svg"', f'.svg?v={version}"')
         image(picture,link,join_previous)
 
     card('title',v.SIGNATURE,v.wordmark)
     image('''<picture>
-  <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: reduce)" srcset="./assets/drive.png">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/drive.gif">
-  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/cover.png">
-  <img src="./assets/cover.svg?v=sky1" width="100%" align="middle" alt="David and Lucy on a desert drive in light mode or on the Moon in dark mode">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/drive.png">
+  <img src="./assets/drive.gif" width="100%" align="middle" alt="David and Lucy on a desert drive">
 </picture>''',join_previous=True)
     card('visitor',v.intro_label(data),v.visitor,data,link=GITHUB,join_previous=True)
+    image(stack_badges())
     card('stats',v.overview_label(data),v.overview,data)
     blocks.append('<p align="center"><sub>To the Moon 🌙</sub></p>')
     files['README.md']='\n\n'.join(blocks)+'\n'
