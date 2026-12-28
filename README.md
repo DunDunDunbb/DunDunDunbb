@@ -30,7 +30,7 @@
   <source media="(max-width: 840px) and (prefers-color-scheme: dark)" srcset="./assets/stats-night-sm.svg?v=sky1">
   <source media="(max-width: 840px)" srcset="./assets/stats-day-sm.svg?v=sky1">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/stats-night.svg?v=sky1">
-  <img src="./assets/stats-day.svg?v=sky1" width="100%" align="middle" alt="GitHub Stats · 0 stars, 19 public commits, 1 pull request, 0 issues, contributed to 4 public repositories. Community Rank C, ring progress 1.29%. Estimate by GitHub Readme Stats, not an official GitHub rating. Most Used Languages · JavaScript 81.06%, HTML 9.47%, Python 8.53%, PowerShell 0.94%">
+  <img src="./assets/stats-day.svg?v=sky1" width="100%" align="middle" alt="GitHub Stats · 0 stars, 22 public commits, 1 pull request, 0 issues, contributed to 4 public repositories. Community Rank C, ring progress 1.37%. Estimate by GitHub Readme Stats, not an official GitHub rating. Most Used Languages · JavaScript 81.06%, HTML 9.47%, Python 8.53%, PowerShell 0.94%">
 </picture>
 </p>
 
