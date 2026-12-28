@@ -113,10 +113,13 @@ def stack_badges(files):
             ET.fromstring(svg)
             name=f'assets/badge-{slug}'+(f'-{mode}' if mode else '')+'.svg'
             files[name]=svg
+            # Cache each badge size separately when its artwork changes.
+            version = hashlib.sha256(svg.encode('utf8')).hexdigest()[:12]
+            url = f'https://raw.githubusercontent.com/{facts.PROFILE}/main/{name}?v={version}'
             if limit:
-                parts.append(f'<source media="({limit})" srcset="./{name}">')
+                parts.append(f'<source media="({limit})" srcset="{url}">')
             else:
-                parts.append(f'<img src="./{name}" alt="{escape(label)}" align="middle">')
+                parts.append(f'<img src="{url}" alt="{escape(label)}" align="middle">')
         badges.append(''.join(parts)+'</picture>')
     return ''.join(badges)
 
