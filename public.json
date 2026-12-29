@@ -1,12 +1,14 @@
 {
   "owner": "DunDunDunbb",
-  "lines": 5199,
-  "stars": 0,
+  "lines": 15799,
+  "stars": 2,
   "forks": 0,
-  "rank_stars": 1,
+  "rank_stars": 3,
   "languages": {
+    "C#": 425760,
+    "Python": 59795,
     "HTML": 55112,
-    "Python": 53229
+    "PowerShell": 13555
   },
   "year": 2026,
   "months": [
@@ -21,15 +23,15 @@
     0,
     8,
     0,
-    53
+    55
   ],
-  "activity": 78,
+  "activity": 80,
   "rank_commits": 30,
   "reviews": 0,
   "followers": 2,
-  "commits": 30,
+  "commits": 35,
   "pr": 7,
   "issue": 0,
-  "contributed_repos": 9,
+  "contributed_repos": 10,
   "repo_visitors_14d": null
 }
