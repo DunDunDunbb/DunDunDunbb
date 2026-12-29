@@ -14,9 +14,12 @@ import subprocess
 import sys
 import time
 
+from public_calendar import parse_calendar
+
 OWNER = 'DunDunDunbb'
 API = 'https://api.github.com'
 PROFILE = f'{OWNER}/{OWNER}'
+CALENDAR_URL = f'https://github.com/users/{OWNER}/contributions'
 TRAFFIC_URL = f'{API}/repos/{PROFILE}/traffic/views?per=day'
 METRICS = ('commits', 'pr', 'issue')
 PAGE_SIZE = 100
@@ -32,9 +35,12 @@ class GitHubUnavailable(RuntimeError):
 
 
 def get(url, *, traffic_key=None, missing=False):
-    if not url.startswith(API + '/'):
-        raise ValueError('Only GitHub endpoints are supported')
     headers = {'User-Agent': 'DunDunDunbb-profile/1', 'Accept-Language': 'en-US,en;q=0.9'}
+    if url == CALENDAR_URL and not traffic_key:
+        # Read the exact graph a signed-out visitor sees. Never send a token or cookies.
+        return _read(url, {**headers, 'Accept': 'text/html'})
+    if not url.startswith(API + '/'):
+        raise ValueError('Only GitHub API endpoints accept credentials')
     headers.update({'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
     if traffic_key:
         if url != TRAFFIC_URL:
@@ -52,11 +58,19 @@ def get(url, *, traffic_key=None, missing=False):
         if not token or not token.isascii() or not token.isprintable():
             raise GitHubUnavailable('Missing or invalid GitHub Actions token.')
         headers['Authorization'] = 'Bearer ' + token
+    return _read(url, headers, missing=missing)
+
+
+def _read(url, headers, *, missing=False):
     for attempt in range(3):
         delay = 2 ** (attempt + 1)
         try:
             with build_opener(NoRedirect).open(Request(url, headers=headers), timeout=25) as r:
                 body = r.read().decode('utf-8')
+                if url == CALENDAR_URL:
+                    if r.status != 200 or r.headers.get_content_type() != 'text/html':
+                        raise ValueError('Unexpected public calendar response')
+                    return parse_calendar(body, datetime.now(timezone.utc).date())
                 return json.loads(body)
         except HTTPError as exc:
             exc.close()
@@ -74,8 +88,10 @@ def get(url, *, traffic_key=None, missing=False):
                 delay = max(delay, int(wait))
             elif exc.code not in (500, 502, 503, 504) or attempt == 2:
                 raise GitHubUnavailable(f'GitHub returned HTTP {exc.code}') from None
-        except (OSError, HTTPException, UnicodeError, json.JSONDecodeError):
+        except (OSError, HTTPException, ValueError):
             if attempt == 2:
+                if url == CALENDAR_URL:
+                    raise GitHubUnavailable('Public calendar unavailable or incomplete. No files updated.') from None
                 raise GitHubUnavailable('GitHub request failed after three attempts') from None
         time.sleep(delay)
 
@@ -264,8 +280,6 @@ def rank_contributions():
         followers { totalCount }
         contributionsCollection {
           totalCommitContributions totalPullRequestReviewContributions
-          restrictedContributionsCount
-          contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
           commits: commitContributionsByRepository(maxRepositories:100) {
             repository { visibility } contributions { totalCount }
           }
@@ -287,31 +301,16 @@ def rank_contributions():
             if sum(n for _, n in counts) != number(collection[aggregate]):
                 raise ValueError('Incomplete contribution breakdown')
             return sum(n for visibility, n in counts if visibility == 'PUBLIC')
-        if collection['restrictedContributionsCount']:
-            raise ValueError('Cannot publish a calendar containing restricted contributions')
-        calendar = collection['contributionCalendar']
-        days = {}
-        for week in calendar['weeks']:
-            for entry in week['contributionDays']:
-                day = date.fromisoformat(entry['date'])
-                if day in days:
-                    raise ValueError('Duplicate contribution date')
-                days[day] = number(entry['contributionCount'])
-        if not days or (max(days) - min(days)).days + 1 != len(days):
-            raise ValueError('Missing contribution dates')
-        year = max(days).year
-        if sum(days.values()) != number(calendar['totalContributions']):
-            raise ValueError('Incomplete contribution calendar')
-        months = [0]*12
-        for day, count in days.items():
-            if day.year == year:
-                months[day.month-1] += count
-        return {'year':year, 'months':months, 'activity':sum(days.values()),
-                'rank_commits': public_total('commits','totalCommitContributions'),
-                'reviews': public_total('reviews','totalPullRequestReviewContributions'),
-                'followers': number(user['followers']['totalCount'])}
+        rank = {
+            'rank_commits': public_total('commits', 'totalCommitContributions'),
+            'reviews': public_total('reviews', 'totalPullRequestReviewContributions'),
+            'followers': number(user['followers']['totalCount']),
+        }
     except (ValueError, TypeError, KeyError):
-        raise GitHubUnavailable('Invalid or incomplete contribution data. No files updated.') from None
+        raise GitHubUnavailable('Invalid or incomplete contribution breakdown. No files updated.') from None
+    # The public graph already includes any anonymous counts the owner shares.
+    # Never add them a second time or fall back to the authenticated viewer's totals.
+    return {**get(CALENDAR_URL), **rank}
 
 
 def changed_lines(ids):
