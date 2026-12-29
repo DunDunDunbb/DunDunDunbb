@@ -212,6 +212,40 @@ def traffic(key=None):
         return None
 
 
+def _graphql(query, **variables):
+    """Retry transient read failures. Never pass traffic credentials to gh."""
+    env = os.environ.copy()
+    env.pop('PROFILE_TRAFFIC_TOKEN', None)
+    payload = json.dumps({'query': query, 'variables': variables}).encode()
+    for attempt in range(3):
+        try:
+            result = subprocess.run(
+                ['gh', 'api', '--hostname', 'github.com', 'graphql', '--input', '-'],
+                input=payload, env=env, capture_output=True, check=True, timeout=45)
+            doc = json.loads(result.stdout)
+        except subprocess.CalledProcessError as exc:
+            error = (exc.stderr or b'').lower()
+            status = re.search(rb'\bhttp (\d{3})\b', error)
+            if status:
+                transient = int(status[1]) in (500, 502, 503, 504)
+            else:
+                transient = any(s in error for s in (b'eof', b'connection reset', b'timeout',
+                                                      b'timed out', b'deadline exceeded'))
+            if not transient:
+                raise GitHubUnavailable('GitHub GraphQL query failed. Check gh access and limits.') from None
+        except (subprocess.TimeoutExpired, UnicodeDecodeError, json.JSONDecodeError):
+            pass
+        except OSError:
+            raise GitHubUnavailable('Could not run GitHub CLI.') from None
+        else:
+            if not isinstance(doc, dict) or doc.get('errors') or not isinstance(doc.get('data'), dict):
+                raise GitHubUnavailable('Incomplete GitHub GraphQL response.')
+            return doc['data']
+        if attempt < 2:
+            time.sleep(2 ** (attempt + 1))
+    raise GitHubUnavailable('GitHub GraphQL request failed after three attempts.')
+
+
 def rank_contributions():
     # Same default window as the upstream fetcher. No repo names or user tokens
     # are written to disk. A local gh login may see more than the public account.
@@ -232,15 +266,7 @@ def rank_contributions():
       }
     }"""
     try:
-        env = os.environ.copy()
-        env.pop('PROFILE_TRAFFIC_TOKEN', None)
-        result = subprocess.run(['gh', 'api', '--hostname', 'github.com', 'graphql',
-                                 '-f', 'query='+query, '-f', 'login='+OWNER],
-                                env=env, capture_output=True, timeout=45, check=True)
-        doc = json.loads(result.stdout)
-        if doc.get('errors'):
-            raise ValueError('Incomplete GraphQL response')
-        user = doc['data']['user']
+        user = _graphql(query, login=OWNER)['user']
         collection = user['contributionsCollection']
         def public_total(field, aggregate):
             rows = collection[field]
@@ -254,8 +280,15 @@ def rank_contributions():
         if collection['restrictedContributionsCount']:
             raise ValueError('Cannot publish a calendar containing restricted contributions')
         calendar = collection['contributionCalendar']
-        days = {date.fromisoformat(d['date']): number(d['contributionCount'])
-                for week in calendar['weeks'] for d in week['contributionDays']}
+        days = {}
+        for week in calendar['weeks']:
+            for entry in week['contributionDays']:
+                day = date.fromisoformat(entry['date'])
+                if day in days:
+                    raise ValueError('Duplicate contribution date')
+                days[day] = number(entry['contributionCount'])
+        if not days or (max(days) - min(days)).days + 1 != len(days):
+            raise ValueError('Missing contribution dates')
         year = max(days).year
         if sum(days.values()) != number(calendar['totalContributions']):
             raise ValueError('Incomplete contribution calendar')
@@ -267,8 +300,8 @@ def rank_contributions():
                 'rank_commits': public_total('commits','totalCommitContributions'),
                 'reviews': public_total('reviews','totalPullRequestReviewContributions'),
                 'followers': number(user['followers']['totalCount'])}
-    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
-        raise GitHubUnavailable('Rank inputs unavailable or incomplete. Check gh authentication and try again. No files updated.') from None
+    except (ValueError, TypeError, KeyError):
+        raise GitHubUnavailable('Invalid or incomplete contribution data. No files updated.') from None
 
 
 def changed_lines(ids):
@@ -277,13 +310,10 @@ def changed_lines(ids):
     total = 0
     for start in range(0,len(ids),50):
         batch = ids[start:start+50]
-        payload = json.dumps(dict(query=query,variables=dict(ids=batch))).encode()
-        response = subprocess.run(['gh','api','--hostname','github.com','graphql','--input','-'],
-                                  input=payload,capture_output=True,check=True,timeout=45)
-        result = json.loads(response.stdout)
-        if result.get('errors') or len(result['data']['nodes']) != len(batch):
+        nodes = _graphql(query, ids=batch).get('nodes')
+        if not isinstance(nodes, list) or len(nodes) != len(batch):
             raise GitHubUnavailable('Incomplete commit totals')
-        for node in result['data']['nodes']:
+        for node in nodes:
             if not node or node['repository']['visibility'] != 'PUBLIC':
                 raise GitHubUnavailable('Commit visibility changed')
             total += number(node['additions']) + number(node['deletions'])
