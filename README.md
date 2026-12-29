@@ -40,13 +40,13 @@ Feel free to reach out if you need a hand. Every bug is an opportunity to learn!
 
 <p align="center">
 <picture>
-  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@57cf433e7441e329f8ed4dcbb1b66ce70cfcab8c/assets/stats-solo-still-sm.svg">
-  <source media="(max-width: 1119px) and (prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@57cf433e7441e329f8ed4dcbb1b66ce70cfcab8c/assets/stats-solo-still-mid.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@57cf433e7441e329f8ed4dcbb1b66ce70cfcab8c/assets/stats-solo-still.svg">
-  <source media="(max-width: 840px)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@57cf433e7441e329f8ed4dcbb1b66ce70cfcab8c/assets/stats-solo-day-sm.svg">
-  <source media="(max-width: 1119px)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@57cf433e7441e329f8ed4dcbb1b66ce70cfcab8c/assets/stats-solo-mid.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@57cf433e7441e329f8ed4dcbb1b66ce70cfcab8c/assets/stats-solo-night.svg">
-  <img src="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@57cf433e7441e329f8ed4dcbb1b66ce70cfcab8c/assets/stats-solo-day.svg" width="100%" align="middle" alt="GitHub Overview · Stars earned: 0, Forks: 0, Contributions · 12mo: 51, Public commits: 28, Lines changed: 4804, Pull requests: 7, Issues opened: 0, Repositories: 9. Monthly Contributions 2026.">
+  <source media="(max-width: 840px) and (prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@33d1afaee0dc9d68c4780727a2278a716de677ea/assets/stats-solo-still-sm.svg">
+  <source media="(max-width: 1119px) and (prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@33d1afaee0dc9d68c4780727a2278a716de677ea/assets/stats-solo-still-mid.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@33d1afaee0dc9d68c4780727a2278a716de677ea/assets/stats-solo-still.svg">
+  <source media="(max-width: 840px)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@33d1afaee0dc9d68c4780727a2278a716de677ea/assets/stats-solo-day-sm.svg">
+  <source media="(max-width: 1119px)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@33d1afaee0dc9d68c4780727a2278a716de677ea/assets/stats-solo-mid.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@33d1afaee0dc9d68c4780727a2278a716de677ea/assets/stats-solo-night.svg">
+  <img src="https://cdn.jsdelivr.net/gh/DunDunDunbb/DunDunDunbb@33d1afaee0dc9d68c4780727a2278a716de677ea/assets/stats-solo-day.svg" width="100%" align="middle" alt="GitHub Overview · Stars earned: 0, Forks: 0, Contributions · 12mo: 78, Public commits: 29, Lines changed: 4919, Pull requests: 7, Issues opened: 0, Repositories: 9. Monthly Contributions 2026.">
 </picture>
 </p>
 
