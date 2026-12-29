@@ -87,3 +87,27 @@ class RefreshTests(unittest.TestCase):
                     facts.changed_lines(['fixture'])
                 self.assertNotIn('error-fixture', str(exc.exception))
                 self.assertEqual(self.run_gh.call_count, attempts)
+
+    def test_runner_authenticates_repo_metadata_without_changing_public_search(self):
+        repos = f'{facts.API}/users/{facts.OWNER}/repos?type=owner&per_page=100&page=1'
+        languages = f'{facts.API}/repos/{facts.OWNER}/sample/languages'
+        with patch.dict(os.environ, GITHUB_ACTIONS='true', GITHUB_REPOSITORY=facts.PROFILE,
+                        GH_TOKEN='job-fixture'), patch.object(facts, 'build_opener') as opener:
+            request = opener.return_value.open
+            request.return_value.__enter__.return_value.read.return_value = b'[]'
+
+            def authorization(url, **kwargs):
+                facts.get(url, **kwargs)
+                return request.call_args.args[0].get_header('Authorization')
+
+            self.assertEqual(authorization(repos), 'Bearer job-fixture')
+            self.assertEqual(authorization(languages), 'Bearer job-fixture')
+            self.assertIsNone(authorization(f'{facts.API}/search/commits?q=is:public'))
+            self.assertEqual(authorization(facts.TRAFFIC_URL, traffic_key='traffic-fixture'),
+                             'Bearer traffic-fixture')
+            with self.assertRaises(ValueError):
+                authorization(repos, traffic_key='traffic-fixture')
+            with self.assertRaises(ValueError):
+                authorization('https://example.invalid/repos')
+            with patch.dict(os.environ, GITHUB_ACTIONS='false'):
+                self.assertIsNone(authorization(repos))

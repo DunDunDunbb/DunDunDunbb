@@ -1,4 +1,4 @@
-"""Public GitHub aggregates. GraphQL and optional traffic use separate credentials."""
+"""Public GitHub aggregates. Optional traffic uses a separate credential."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
@@ -42,6 +42,16 @@ def get(url, *, traffic_key=None, missing=False):
         if not traffic_key.isascii() or not traffic_key.isprintable():
             raise ValueError('Invalid traffic credential format')
         headers['Authorization'] = 'Bearer ' + traffic_key
+    elif (os.environ.get('GITHUB_ACTIONS') == 'true'
+          and os.environ.get('GITHUB_REPOSITORY') == PROFILE
+          and (url.startswith(f'{API}/users/{OWNER}/repos?')
+               or (url.startswith(f'{API}/repos/{OWNER}/') and url.endswith('/languages')))):
+        # Hosted runners share an anonymous API quota. Use the existing job
+        # token for repository metadata only, keeping cross-repo search public.
+        token = os.environ.get('GH_TOKEN')
+        if not token or not token.isascii() or not token.isprintable():
+            raise GitHubUnavailable('Missing or invalid GitHub Actions token.')
+        headers['Authorization'] = 'Bearer ' + token
     for attempt in range(3):
         delay = 2 ** (attempt + 1)
         try:
